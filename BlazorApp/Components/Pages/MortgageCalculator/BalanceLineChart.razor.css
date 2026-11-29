@@ -14,3 +14,8 @@ div ::deep .apply-to-this-line-chart-only .mud-chart-legend-marker {
 	top: 2px;
 	right: 2px;
 }
+
+#balance-line-chart {
+	--padding-xs: 40px 0px 0px 0px;
+	--padding-sm-and-up: 10px 20px 0px 20px;
+}

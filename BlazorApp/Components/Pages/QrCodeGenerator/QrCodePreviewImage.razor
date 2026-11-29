@@ -1,0 +1,88 @@
+﻿
+@inject IJSRuntime JSR
+
+@if (DrawPng)
+{
+	<div class="checkered" style="@Style">
+		<img id="qrcode" height="@Constants.PreviewImageSize" width="@Constants.PreviewImageSize" />
+	</div>
+
+	<script>
+
+		// Set QRCode preview image from byte array
+		window.setPreviewImage = async (elementId, contentType, bytes) => {
+			const blob = new Blob([bytes], { type: contentType });
+			const url = URL.createObjectURL(blob);
+			const element = document.getElementById(elementId);
+			element.addEventListener('contextmenu', event => event.preventDefault());
+			element.onload = () => {
+					URL.revokeObjectURL(url);
+				}
+			element.src = url;
+		}
+
+	</script>
+}
+else
+{
+	<div class="checkered" style="@Style">
+		@((MarkupString)svgString)
+	</div>
+}
+
+
+@code {
+
+	[Parameter, EditorRequired]
+	public QrCodeOptions? Options { get; set; }
+
+	[Parameter, EditorRequired]
+	public QrCodeStyling? Styling { get; set; }
+
+	[Parameter]
+	public EventCallback<Exception> OnError { get; set; }
+
+	[Parameter]
+	public bool DrawPng { get; set; } = false;
+
+	string Style => $"height: {Constants.PreviewImageSize}px; width: {Constants.PreviewImageSize}px;";
+
+	byte[]? pngBytes;
+	string? svgString;
+	Action? debounceDraw;
+
+
+	protected override bool ShouldRender()
+	{
+		return Options != null && Styling != null;
+	}
+
+	protected override async Task OnParametersSetAsync()
+	{
+		debounceDraw ??= new Action(() => InvokeAsync(Draw)).Debounce(80);
+		debounceDraw.Invoke();
+	}
+
+	async void Draw()
+	{
+		try
+		{
+			var imageFactory = new QrCodeImageFactory(Options, Styling, isPreview: true);
+			if (DrawPng)
+			{
+				pngBytes = imageFactory.ToPngBytes();
+				await JSR.InvokeVoidAsync("setPreviewImage", "qrcode", "image/png", pngBytes);
+			}
+			else
+			{
+				svgString = imageFactory.ToSvgString(removeXmlDeclaration: true);
+			}
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			await OnError.InvokeAsync(ex);
+		}
+	}
+
+}

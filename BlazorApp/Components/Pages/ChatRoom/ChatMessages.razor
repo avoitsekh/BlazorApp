@@ -1,13 +1,13 @@
 ﻿<MudStack id="messagePane" Spacing="1" Class="mt-1" Style="word-wrap: anywhere;">
-	@if (Client != null)
+	@if (Messages != null)
 	{
-		var count = Client.Messages.Count;
+		var count = Messages.Count;
 		Message? previousMessage = null;
 
 		for (int i = 0; i < count; i++)
 		{
-			var currentMessage = Client.Messages[i];
-			var nextMessage = count != 0 && i + 1 < count ? Client.Messages[i + 1] : null;
+			var currentMessage = Messages[i];
+			var nextMessage = count != 0 && i + 1 < count ? Messages[i + 1] : null;
 			<MessageBubble Message="currentMessage" NextMessage="nextMessage" PreviousMessage="previousMessage" Animate="animateMessages" />
 			previousMessage = currentMessage;
 		}
@@ -91,31 +91,21 @@
 </style>
 
 
-
 @code {
 
-	[CascadingParameter]
-	ChatClient? Client { get; set; }
+	[Parameter, EditorRequired]
+	public IReadOnlyList<Message> Messages { get; set; }
 
 	bool animateMessages;
 
-	public override async Task SetParametersAsync(ParameterView parameters)
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
-		if (parameters.TryGetValue<ChatClient>(nameof(Client), out var _client))
+		if (!firstRender && !animateMessages)
 		{
-			if (Client != null && !animateMessages)
-			{   // When clicking away from chat module and coming back to it, this logic ensures 
-				// only new incoming message bubbles are animated and not all of them.
-				animateMessages = true;
-			}
-
-			if (Client == null || Client.Messages.Count != _client.Messages.Count)
-			{   // Some minor optimization
-				Client = _client;
-			}
+			// When clicking away from chat module and coming back to it, this ensures
+			// only new incoming message bubbles are animated and not all of them.
+			animateMessages = true;
 		}
-
-		await base.SetParametersAsync(ParameterView.Empty);
 	}
 
 }

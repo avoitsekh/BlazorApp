@@ -1,7 +1,6 @@
 ﻿@page "/qrcode"
 
 @using MudBlazor.Utilities
-@using SkiaSharp.QrCode
 @using SkiaSharp.QrCode.Image
 
 @inject ISnackbar Snackbar
@@ -24,7 +23,7 @@
 					</div>
 
 					<MudStack AlignItems="AlignItems.Center">
-						<QrCodeImage @ref="qrCodeImage" Options="@options" OnError="@OnGenerateError" />
+						<QrCodePreviewImage Options="@options" Styling="@styling" OnError="@OnError" />
 					</MudStack>
 					<MudStack Row Justify="Justify.Center">
 						@if (errorMessage != null)
@@ -34,9 +33,9 @@
 						else
 						{
 							<MudButtonGroup Color="Color.Inherit" Variant="Variant.Filled">
-								<MudButton StartIcon="@Icons.Material.Filled.Download" OnClick="OnDownloadPngAsync">PNG</MudButton>
-								<MudButton StartIcon="@Icons.Material.Filled.Download" OnClick="OnDownloadSvgAsync">SVG</MudButton>
-								<MudButton StartIcon="@Icons.Material.Filled.ContentCopy" IconSize="Size.Small" OnClick="OnCopyToClipboardAsync">Copy</MudButton>
+								<MudButton StartIcon="@Icons.Material.Filled.Download" OnClick="OnDownloadPngClicked">PNG</MudButton>
+								<MudButton StartIcon="@Icons.Material.Filled.Download" OnClick="OnDownloadSvgClicked">SVG</MudButton>
+								<MudButton StartIcon="@Icons.Material.Filled.ContentCopy" IconSize="Size.Small" OnClick="OnCopyToClipboardClicked">Copy</MudButton>
 							</MudButtonGroup>
 						}
 					</MudStack>
@@ -55,8 +54,8 @@
 						</div>
 					</TitleContent>
 					<ChildContent>
-						<MudTextField T="string" @bind-Value="options.Content" @bind-Value:after="Regenerate" Immediate DebounceInterval="350" Variant="Variant.Outlined" Lines="1" 
-							MaxLines="1000" MaxLength="2000" Sizing="InputSizing.Auto" spellcheck="false" />
+						<MudTextField T="string" @bind-Value="options.Content" @bind-Value:after="OnParameterChanged" Immediate DebounceInterval="350" 
+							Variant="Variant.Outlined" Lines="1" MaxLines="1000" MaxLength="2000" Sizing="InputSizing.Auto" spellcheck="false" />
 					</ChildContent>
 				</MudExpansionPanel>
 
@@ -71,35 +70,42 @@
 						<MudGrid Spacing="6">
 							<MudItem xs="12" md="6">
 								<MudSelect Label="Symbology" @bind-Value="options.Symbology" @bind-Value:after="OnSymbologyChanged" Variant="Variant.Text" Dense>
-									<MudSelectItem Value="SymbologyKind.QrCode">QR Code</MudSelectItem>
-									<MudSelectItem Value="SymbologyKind.MicroQR">Micro QR</MudSelectItem>
+									@foreach (var keyValuePair in Constants.SymbologyKinds)
+									{
+										<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
+									}
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
 								@if(options.Symbology == SymbologyKind.QrCode)
 								{
-								<MudSelect Label="Error Correction" @bind-Value="options.Ecc" @bind-Value:after="Regenerate" Variant="Variant.Text" Dense>
-									<MudSelectItem Value="ECCLevel.L">L, 7%</MudSelectItem>
-									<MudSelectItem Value="ECCLevel.M">M, 15%</MudSelectItem>
-									<MudSelectItem Value="ECCLevel.Q">Q, 25%</MudSelectItem>
-									<MudSelectItem Value="ECCLevel.H">H, 30%</MudSelectItem>
-								</MudSelect>
+									<MudSelect Label="Error Correction" @bind-Value="options.Ecc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense>
+										@foreach (var keyValuePair in Constants.ErrorCorrectionsQrCode)
+										{
+											<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
+										}
+									</MudSelect>
 								}
 								else
 								{
-								<MudSelect Label="Error Correction" @bind-Value="options.MicroEcc" @bind-Value:after="Regenerate" Variant="Variant.Text" Dense>
-									<MudSelectItem Value="MicroQREccLevel.ErrorDetectionOnly">Error Detection Only (M1)</MudSelectItem>
-									<MudSelectItem Value="MicroQREccLevel.L">L, 7%</MudSelectItem>
-									<MudSelectItem Value="MicroQREccLevel.M">M, 15%</MudSelectItem>
-									<MudSelectItem Value="MicroQREccLevel.Q">Q, 25% (M4 only)</MudSelectItem>
-								</MudSelect>
+									<MudSelect Label="Error Correction" @bind-Value="options.MicroEcc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense>
+										@foreach (var keyValuePair in Constants.ErrorCorrectionsMicroQrCode)
+										{
+											<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
+										}
+									</MudSelect>
 								}
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSlider T="int" @bind-Value="options.Size" Variant="Variant.Filled" Min="64" Max="2048">Image Size: @options.Size.ToString("0 'px'")</MudSlider>
+								<MudSlider T="int" @bind-Value="options.Size" Variant="Variant.Filled" Min="Constants.SizeMin" Max="Constants.SizeMax">
+									Image Size: @options.Size.ToString("0 'px'")
+								</MudSlider>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSlider T="int" @bind-Value="options.QuietZone" @bind-Value:after="debounceRegenerate" Variant="Variant.Filled" Min="0" Max="10">Quiet Zone: @options.QuietZone.ToString("0 'modules'")</MudSlider>
+								<MudSlider T="int" @bind-Value="options.QuietZone" @bind-Value:after="OnParameterChanged" Variant="Variant.Filled" 
+									Min="Constants.QuietZoneMin" Max="Constants.QuietZoneMax">
+										Quiet Zone: @options.QuietZone.ToString("0 'modules'")
+									</MudSlider>
 							</MudItem>
 						</MudGrid>
 					</ChildContent>
@@ -115,54 +121,67 @@
 					<ChildContent>
 						<MudGrid Spacing="6">
 							<MudItem xs="12">
-								<MudSelect T="Preset" @bind-Value="options.Preset" @bind-Value:after="OnPresetChanged" Label="Preset" Variant="Variant.Text" Dense>
-									@foreach (var keyValuePair in QrCodeOptions.Presets)
+								<MudSelect T="string" @bind-Value="styling.Preset" @bind-Value:after="OnPresetChanged" Label="Preset" Variant="Variant.Text" Dense>
+									@foreach (var keyValuePair in presets)
 									{
-										if (keyValuePair.Value != Preset.Custom)
+										if (keyValuePair.Key != PresetCollection.Custom)
 										{
-											<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
+											<MudSelectItem Value="@keyValuePair.Key">@keyValuePair.Key</MudSelectItem>
 										}
 									}
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Finder Pattern" @bind-Value="options.FinderPatternShape" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Disabled="@(options.Symbology is not SymbologyKind.QrCode)" Dense>
-									@foreach (var keyValuePair in QrCodeOptions.FinderPatternShapes)
+								<MudSelect Label="Finder Pattern" @bind-Value="styling.FinderPatternShape" @bind-Value:after="OnFinderPatternShapeChanged" Variant="Variant.Text"
+									Disabled="@(options.Symbology is not SymbologyKind.QrCode)" Dense>
+									@foreach (var keyValuePair in Constants.FinderPatternShapes)
 									{
 										<MudSelectItem T="FinderPatternShape" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
 									}
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Module Shape" @bind-Value="options.ModuleShape" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
-									@foreach (var keyValuePair in QrCodeOptions.ModuleShapes)
+								<MudSelect Label="Module Shape" @bind-Value="styling.ModuleShape" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
+									@foreach (var keyValuePair in Constants.ModuleShapes)
 									{
 										<MudSelectItem T="ModuleShape" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
 									}
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
-							<MudSlider T="float" @bind-Value="options.ModuleShapeCornerRadius" @bind-Value:after="OnStyleChanged" Variant="@(options.ModuleShape is not RoundedRectangleModuleShape ? Variant.Outlined : Variant.Filled)" Min="0f" Max="0.5f" Step="0.01f" Disabled="@(options.ModuleShape is not RoundedRectangleModuleShape)">Corner Radius: @options.ModuleShapeCornerRadius.ToString("P0")</MudSlider>
+							<MudSlider T="float" @bind-Value="styling.ModuleShapeCornerRadius" @bind-Value:after="OnStyleChanged" 
+								Variant="@(styling.ModuleShape is not RoundedRectangleModuleShape ? Variant.Outlined : Variant.Filled)" 
+								Min="Constants.ModuleShapeCornerRadiusMin" Max="Constants.ModuleShapeCornerRadiusMax" Step="0.01f" 
+								Disabled="@(styling.ModuleShape is not RoundedRectangleModuleShape)">Corner Radius: @styling.ModuleShapeCornerRadius.ToString("P0")
+							</MudSlider>
 								</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSlider T="float" @bind-Value="options.ModuleSizePercent" @bind-Value:after="OnStyleChanged" Variant="Variant.Filled" Color="@(OnMudSliderColorTreshold(options.ModuleSizePercent, 0.65f, 0.85f))" Min="0.5f" Max="1.0f" Step="0.01f">Module Size: @options.ModuleSizePercent.ToString("P0")</MudSlider>
+								<MudSlider T="float" @bind-Value="styling.ModuleSizePercent" @bind-Value:after="OnStyleChanged" Variant="Variant.Filled" 
+									Color="@(OnMudSliderColorTreshold())" Min="Constants.ModuleSizePercentMin" Max="Constants.ModuleSizePercentMax" Step="0.01f">
+										Module Size: @styling.ModuleSizePercent.ToString("P0")
+									</MudSlider>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudColorPicker Label="Module Color 1" @bind-Value="moduleColor1" @bind-Value:after="OnStyleChanged" AdornmentColor="Color.Primary" PickerVariant="PickerVariant.Inline" ShowToolbar="true" ShowAlpha="false" ThrottleInterval="150" />
+								<MudColorPicker Label="Module Color 1" @bind-Value="moduleColor1" @bind-Value:after="OnStyleChanged" AdornmentColor="Color.Primary" 
+									PickerVariant="PickerVariant.Inline" ShowToolbar="true" ShowAlpha="false" ThrottleInterval="150" />
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudColorPicker Label="Module Color 2" @bind-Value="moduleColor2" @bind-Value:after="OnStyleChanged" AdornmentColor="Color.Primary" PickerVariant="PickerVariant.Inline" ShowToolbar="true" ShowAlpha="false" ThrottleInterval="150" Disabled="@(options.GradientDirection == GradientDirection.None)" />
+								<MudColorPicker Label="Module Color 2" @bind-Value="moduleColor2" @bind-Value:after="OnStyleChanged" AdornmentColor="Color.Primary" 
+									PickerVariant="PickerVariant.Inline" ShowToolbar="true" ShowAlpha="false" ThrottleInterval="150" 
+									Disabled="@(styling.GradientDirection == GradientDirection.None)" />
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Gradient Options" @bind-Value="options.GradientDirection" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
-									@foreach (var keyValuePair in QrCodeOptions.GradientOptions)
+								<MudSelect Label="Gradient Options" @bind-Value="styling.GradientDirection" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
+									@foreach (var keyValuePair in Constants.GradientOptions)
 									{
 										<MudSelectItem T="GradientDirection" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
 									}
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudCheckBox @bind-Value="options.TransparentBackground" @bind-Value:after="OnStyleChanged" Color="Color.Primary" >Transparent Background</MudCheckBox>
+								<MudCheckBox @bind-Value="styling.TransparentBackground" @bind-Value:after="OnStyleChanged" Color="Color.Primary" Disabled="@(styling.FinderPatternShape != null)">
+									Transparent Background
+								</MudCheckBox>
 							</MudItem>
 						</MudGrid>
 					</ChildContent>
@@ -186,126 +205,100 @@
 	</MudGrid>
 </MudContainer>
 
+
 @code {
 
 	string? errorMessage;
-	QrCodeImage? qrCodeImage;
-	Action? debounceRegenerate;
 	QrCodeOptions options = new();
-	const int debounceInterval = 150;
-
-	int ExportImageSize => Math.Clamp(options.Size, 64, 2048);
+	QrCodeStyling styling = new();
+	PresetCollection presets = new();
 
 	MudColor moduleColor1
 	{
-		get => MudColor.Parse(options.ModuleColor1);
-		set => options.ModuleColor1 = value.ToString(MudColorOutputFormats.Hex);
+		get => MudColor.Parse(styling.ModuleColor1);
+		set => styling.ModuleColor1 = value.ToString(MudColorOutputFormats.Hex);
 	}
 
 	MudColor moduleColor2
 	{
-		get => MudColor.Parse(options.ModuleColor2);
-		set => options.ModuleColor2 = value.ToString(MudColorOutputFormats.Hex);
+		get => MudColor.Parse(styling.ModuleColor2);
+		set => styling.ModuleColor2 = value.ToString(MudColorOutputFormats.Hex);
 	}
 
 	protected override void OnAfterRender(bool firstRender)
 	{
 		if (firstRender)
 		{
-			debounceRegenerate = new Action(() => this.InvokeAsync(Regenerate)).Debounce(debounceInterval);
 			AppBar.Title = "QR Code Generator";
+			styling.Preset = presets.First().Key;
 		}
 	}
 
-	void Regenerate()
+	void OnParameterChanged()
 	{
 		errorMessage = null;
-		qrCodeImage?.Draw();
 	}
 
-	Color OnMudSliderColorTreshold(float currentValue, float? errorTreshold, float? warningTreshold)
+	Color OnMudSliderColorTreshold()
 	{
-		if (errorTreshold.HasValue && currentValue < errorTreshold)
+		if (styling.ModuleSizePercent < 0.65f)
 		{
 			return Color.Error;
 		}
-		else if (warningTreshold.HasValue && currentValue < warningTreshold)
+		else if (styling.ModuleSizePercent < 0.85f)
 		{
 			return Color.Warning;
 		}
-
 		return Color.Primary;
 	}
 
 	void OnSymbologyChanged()
 	{
 		options.QuietZone = options.Symbology == SymbologyKind.MicroQR ? 2 : 4;
-		options.FinderPatternShape = null;
-		Regenerate();
+		styling.FinderPatternShape = null;
+		OnParameterChanged();
+	}
+
+	void OnFinderPatternShapeChanged()
+	{
+		if (styling.TransparentBackground && styling.FinderPatternShape != null)
+		{
+			// Transparent background doesn't work for SVG rendered pattern shapes, so we didable it.
+			// For PNG rendering it does work just fine. SkiaSharp team wtf?
+			styling.TransparentBackground = false;	
+		}
+		OnStyleChanged();
 	}
 
 	void OnStyleChanged()
 	{
-		if (options.Preset != Preset.Custom)
+		if (styling.Preset != PresetCollection.Custom)
 		{
-			options.Preset = Preset.Custom;
+			styling.Preset = PresetCollection.Custom;
 		}
-		debounceRegenerate();
+		OnParameterChanged();
 	}
 
 	void OnPresetChanged()
 	{
-		if (options.Preset != Preset.Custom)
+		if (styling.Preset != null && styling.Preset != PresetCollection.Custom)
 		{
-			switch (options.Preset)
-			{
-				case Preset.ClassicBlackAndWhite:
-					options.FinderPatternShape = null;
-					options.ModuleShape = null;
-					options.ModuleShapeCornerRadius = 0.0f;
-					options.ModuleSizePercent = 1.0f;
-					options.ModuleColor1 = "#000000";
-					options.ModuleColor2 = "#000000";
-					options.GradientDirection = GradientDirection.None;
-					options.TransparentBackground = false;
-					break;
-
-				case Preset.Ocean:
-					options.FinderPatternShape = RoundedRectangleCircleFinderPatternShape.Default;
-					options.ModuleShape = CircleModuleShape.Default;
-					options.ModuleShapeCornerRadius = 0.0f;
-					options.ModuleSizePercent = 0.90f;
-					options.ModuleColor1 = "#066efe";
-					options.ModuleColor2 = "#06e076";
-					options.GradientDirection = GradientDirection.TopLeftToBottomRight;
-					options.TransparentBackground = false;
-					break;
-
-				case Preset.Tech:
-					options.FinderPatternShape = CircleFinderPatternShape.Default;
-					options.ModuleShape = null;
-					options.ModuleShapeCornerRadius = 0.0f;
-					options.ModuleSizePercent = 0.83f;
-					options.ModuleColor1 = "#424242";
-					options.ModuleColor2 = "#912e18";
-					options.GradientDirection = GradientDirection.TopToBottom;
-					options.TransparentBackground = false;
-					break;
-			}
-			Regenerate();
+			presets[styling.Preset]?.Invoke(styling);
+			OnParameterChanged();
 		}
 	}
 
-	void OnGenerateError(Exception ex)
+	void OnError(Exception ex)
 	{
-		errorMessage = ex.GetBaseException().Message.Replace("use Standard QR (QRCodeGenerator)", "switch Symbology to QR Code");
+		errorMessage = ex.GetBaseException().Message
+			.Replace("use Standard QR (QRCodeGenerator)", "switch Symbology to QR Code");
 	}
 
-	async Task OnDownloadPngAsync()
+	async Task OnDownloadPngClicked()
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.png", "image/png", qrCodeImage!.RenderToBytes(ExportImageSize));
+			await JS.DownloadFileAsync("qrcode.png", "image/png", new QrCodeImageFactory(options, styling).ToPngBytes());
 		}
 		catch (Exception ex)
 		{
@@ -313,11 +306,11 @@
 		}
 	}
 
-	async Task OnDownloadSvgAsync()
+	async Task OnDownloadSvgClicked()
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.svg", "image/svg+xml", qrCodeImage!.RenderToBytes(ExportImageSize, isSvg: true));
+			await JS.DownloadFileAsync("qrcode.svg", "image/svg+xml", new QrCodeImageFactory(options, styling).ToSvgBytes());
 		}
 		catch (Exception ex)
 		{
@@ -325,11 +318,11 @@
 		}
 	}
 
-	async Task OnCopyToClipboardAsync()
+	async Task OnCopyToClipboardClicked()
 	{
 		try
 		{
-			await JS.CopyToClipboardAsync("image/png", qrCodeImage!.RenderToBytes(ExportImageSize));
+			await JS.CopyToClipboardAsync("image/png", new QrCodeImageFactory(options, styling).ToPngBytes());
 			Snackbar.Add("QR Code copied to clipboard", Severity.Info);
 		}
 		catch (Exception ex)

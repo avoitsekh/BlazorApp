@@ -1,11 +1,23 @@
 ﻿@using MudBlazor.Charts
 
 <MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
-<div style="position: relative;">
-	<MudOverlay Visible="true" Absolute="true" Style="@overlayStyle" />
-	<MudChart id="balance-line-chart" ChartType="ChartType.Line" ChartSeries="@series" ChartLabels="@XAxisLabels" Class="apply-to-this-line-chart-only pointer-events-none"
-		ChartOptions="@options" Width="100%" Height="260px" MatchBoundsToSize Style="@chartStyle"  />
+<div id="balance-line-chart" style="position: relative;">
+	<MudOverlay Visible="true" Absolute="true" />
+	<MudChart ChartType="ChartType.Line" ChartSeries="@series" ChartLabels="@XAxisLabels" ChartOptions="@options" Width="100%" Height="260px"
+		Class="apply-to-this-line-chart-only pointer-events-none" Style="@ChartPadding" MatchBoundsToSize />
 </div>
+
+@if (showBalanceGraphOverlay)
+{
+	<style>
+		.mud-overlay {
+			background-color: var(--mud-palette-surface);
+			transition: none;
+			height: 120%;
+		}
+	</style>
+}
+
 
 @code {
 
@@ -13,10 +25,9 @@
 	public PaymentCollection? Payments { get; set; }
 
 	PaymentCollection? PaymentsNoExtras => Payments?.WithNoExtraPayments;
+	string ChartPadding => isXs ? "padding: var(--padding-xs)" : "padding: var(--padding-sm-and-up)";
 
-	const string chartStyleForXs = "padding: 40px 0px 0px 0px;";
-	const string chartStyleForSmAndUp = "padding: 10px 20px 0px 20px;";
-	static readonly LineChartOptions options = new ()
+	static readonly LineChartOptions options = new()
 	{
 		XAxisTitle = "Balance",
 		YAxisTitle = "",
@@ -27,11 +38,10 @@
 		ShowToolTips = false,
 	};
 
-
 	List<ChartSeries<double>> series = [];
 	string[] XAxisLabels = [];
-	string chartStyle = chartStyleForSmAndUp;
-	string overlayStyle = "background-color: var(--mud-palette-surface); transition: none; height: 120%;";
+	bool showBalanceGraphOverlay = true;
+	bool isXs = false;
 
 
 	protected override bool ShouldRender()
@@ -58,7 +68,7 @@
 
 	void HideOverlay()
 	{
-		overlayStyle = string.Empty;
+		showBalanceGraphOverlay = false;
 		StateHasChanged();
 	}
 
@@ -125,6 +135,6 @@
 
 	void OnBreakpointChanged(Breakpoint breakpoint)
 	{
-		chartStyle = breakpoint == Breakpoint.Xs ? chartStyleForXs : chartStyleForSmAndUp;
+		isXs = breakpoint == Breakpoint.Xs;
 	}
 }
