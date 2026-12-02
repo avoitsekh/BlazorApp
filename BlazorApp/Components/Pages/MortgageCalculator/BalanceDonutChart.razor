@@ -1,8 +1,6 @@
-﻿<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
-
-<div style="position: relative;">
+﻿<div style="position: relative;">
 	<MudOverlay Visible="true" Absolute="true" />
-	<MudChart T="double" ChartType="ChartType.Donut" ChartSeries="@([data])" ChartLabels="@labels" LegendPosition="@legendPosition" ChartOptions="@options" Width="100%" Height="180px" Class="apply-to-this-donut-chart-only pointer-events-none" />
+	<MudChart T="double" ChartType="ChartType.Donut" ChartSeries="@([data])" ChartLabels="@labels" LegendPosition="@LegendPosition" ChartOptions="@options" Width="100%" Height="180px" Class="apply-to-this-donut-chart-only pointer-events-none" />
 </div>
 
 
@@ -23,7 +21,10 @@
 	[CascadingParameter(Name = "*IsDarkMode*")]
 	bool IsDarkMode { get; set; }
 
-	Position legendPosition = Position.Right;
+	[CascadingParameter]
+	Breakpoint Breakpoint { get; set; }
+
+	Position LegendPosition => Breakpoint == Breakpoint.Xs ? Position.Bottom : Position.Right;
 
 	static readonly double[] data = [0D, 0D, 0D, 0D];
 	static readonly string[] labels = [Constants.PrincipalPaid, Constants.ExtraPaid, Constants.InterestPaid, Constants.RemainingBalance];
@@ -34,7 +35,6 @@
 		ChartPalette = palette
 	};
 
-
 	protected override void OnParametersSet()
 	{
 		data[0] = PrincipalPaid ?? 0D;
@@ -42,11 +42,6 @@
 		data[2] = InterestPaid ?? 0D;
 		data[3] = RemainingBalance ?? 0D;
 		palette[3] = IsDarkMode ? Colors.Gray.Darken3 : Colors.Gray.Lighten2;
-	}
-
-	void OnBreakpointChanged(Breakpoint breakpoint)
-	{
-		legendPosition = breakpoint == Breakpoint.Xs ? Position.Bottom : Position.Right;
 	}
 
 }

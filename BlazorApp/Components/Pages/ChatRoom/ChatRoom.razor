@@ -39,8 +39,6 @@
 }
 else
 {
-	<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
-
 	<div class="chat-container">
 		<CascadingValue Value="Client">
 
@@ -92,7 +90,7 @@ else
 
 	</style>
 
-	@if (setColorOnMessageContainer)
+	@if (Breakpoint != Breakpoint.Xs)
 	{
 		<style>
 			#message-container {
@@ -144,10 +142,12 @@ else
 
 @code {
 
+	[CascadingParameter]
+	Breakpoint Breakpoint { get; set; }
+
 	string? errorMessage;
 	string? usernameToJoin;
 	bool hasRendered;
-	bool setColorOnMessageContainer;
 
 	DotNetObjectReference<ChatRoom> dotNetRef;
 	TimeZoneInfo? timeZone;
@@ -268,8 +268,4 @@ else
 		InvokeAsync(StateHasChanged);
 	}
 
-	void OnBreakpointChanged(Breakpoint breakpoint)
-	{
-		setColorOnMessageContainer = breakpoint != Breakpoint.Xs;
-	}
 }

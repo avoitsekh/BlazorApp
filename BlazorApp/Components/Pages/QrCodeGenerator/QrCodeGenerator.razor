@@ -23,7 +23,7 @@
 					</div>
 
 					<MudStack AlignItems="AlignItems.Center">
-						<QrCodePreviewImage Options="@options" Styling="@styling" OnError="@OnError" />
+						<QrCodeImagePreview Options="@options" Styling="@styling" OnError="@OnError" />
 					</MudStack>
 					<MudStack Row Justify="Justify.Center">
 						@if (errorMessage != null)
@@ -69,7 +69,7 @@
 					<ChildContent>
 						<MudGrid Spacing="6">
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Symbology" @bind-Value="options.Symbology" @bind-Value:after="OnSymbologyChanged" Variant="Variant.Text" Dense>
+								<MudSelect Label="Symbology" @bind-Value="options.Symbology" @bind-Value:after="OnSymbologyChanged" Variant="Variant.Text" Dense="false">
 									@foreach (var keyValuePair in Constants.SymbologyKinds)
 									{
 										<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -79,7 +79,7 @@
 							<MudItem xs="12" md="6">
 								@if(options.Symbology == SymbologyKind.QrCode)
 								{
-									<MudSelect Label="Error Correction" @bind-Value="options.Ecc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense>
+									<MudSelect Label="Error Correction" @bind-Value="options.Ecc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense="false">
 										@foreach (var keyValuePair in Constants.ErrorCorrectionsQrCode)
 										{
 											<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -88,7 +88,7 @@
 								}
 								else
 								{
-									<MudSelect Label="Error Correction" @bind-Value="options.MicroEcc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense>
+									<MudSelect Label="Error Correction" @bind-Value="options.MicroEcc" @bind-Value:after="OnParameterChanged" Variant="Variant.Text" Dense="false">
 										@foreach (var keyValuePair in Constants.ErrorCorrectionsMicroQrCode)
 										{
 											<MudSelectItem Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -102,7 +102,7 @@
 								</MudSlider>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSlider T="int" @bind-Value="options.QuietZone" @bind-Value:after="OnParameterChanged" Variant="Variant.Filled" 
+								<MudSlider T="int" @bind-Value="options.QuietZone" Variant="Variant.Filled" 
 									Min="Constants.QuietZoneMin" Max="Constants.QuietZoneMax">
 										Quiet Zone: @options.QuietZone.ToString("0 'modules'")
 									</MudSlider>
@@ -121,7 +121,7 @@
 					<ChildContent>
 						<MudGrid Spacing="6">
 							<MudItem xs="12">
-								<MudSelect T="string" @bind-Value="styling.Preset" @bind-Value:after="OnPresetChanged" Label="Preset" Variant="Variant.Text" Dense>
+								<MudSelect T="string" @bind-Value="styling.Preset" @bind-Value:after="OnPresetChanged" Label="Preset" Variant="Variant.Text" Dense="false">
 									@foreach (var keyValuePair in presets)
 									{
 										if (keyValuePair.Key != PresetCollection.Custom)
@@ -133,7 +133,7 @@
 							</MudItem>
 							<MudItem xs="12" md="6">
 								<MudSelect Label="Finder Pattern" @bind-Value="styling.FinderPatternShape" @bind-Value:after="OnFinderPatternShapeChanged" Variant="Variant.Text"
-									Disabled="@(options.Symbology is not SymbologyKind.QrCode)" Dense>
+									Disabled="@(options.Symbology is not SymbologyKind.QrCode)" Dense="false">
 									@foreach (var keyValuePair in Constants.FinderPatternShapes)
 									{
 										<MudSelectItem T="FinderPatternShape" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -141,7 +141,7 @@
 								</MudSelect>
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Module Shape" @bind-Value="styling.ModuleShape" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
+								<MudSelect Label="Module Shape" @bind-Value="styling.ModuleShape" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense="false">
 									@foreach (var keyValuePair in Constants.ModuleShapes)
 									{
 										<MudSelectItem T="ModuleShape" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -171,7 +171,7 @@
 									Disabled="@(styling.GradientDirection == GradientDirection.None)" />
 							</MudItem>
 							<MudItem xs="12" md="6">
-								<MudSelect Label="Gradient Options" @bind-Value="styling.GradientDirection" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense>
+								<MudSelect Label="Gradient Options" @bind-Value="styling.GradientDirection" @bind-Value:after="OnStyleChanged" Variant="Variant.Text" Dense="false">
 									@foreach (var keyValuePair in Constants.GradientOptions)
 									{
 										<MudSelectItem T="GradientDirection" Value="@keyValuePair.Value">@keyValuePair.Key</MudSelectItem>
@@ -212,6 +212,8 @@
 	QrCodeOptions options = new();
 	QrCodeStyling styling = new();
 	PresetCollection presets = new();
+
+	QrCodeImageFactory? ImageFactory => field ??= new QrCodeImageFactory(options, styling);
 
 	MudColor moduleColor1
 	{
@@ -276,7 +278,6 @@
 		{
 			styling.Preset = PresetCollection.Custom;
 		}
-		OnParameterChanged();
 	}
 
 	void OnPresetChanged()
@@ -284,7 +285,6 @@
 		if (styling.Preset != null && styling.Preset != PresetCollection.Custom)
 		{
 			presets[styling.Preset]?.Invoke(styling);
-			OnParameterChanged();
 		}
 	}
 
@@ -298,7 +298,7 @@
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.png", "image/png", new QrCodeImageFactory(options, styling).ToPngBytes());
+			await JS.DownloadFileAsync("qrcode.png", "image/png", ImageFactory!.ToPngBytes());
 		}
 		catch (Exception ex)
 		{
@@ -310,7 +310,7 @@
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.svg", "image/svg+xml", new QrCodeImageFactory(options, styling).ToSvgBytes());
+			await JS.DownloadFileAsync("qrcode.svg", "image/svg+xml", ImageFactory!.ToSvgBytes());
 		}
 		catch (Exception ex)
 		{
@@ -322,7 +322,7 @@
 	{
 		try
 		{
-			await JS.CopyToClipboardAsync("image/png", new QrCodeImageFactory(options, styling).ToPngBytes());
+			await JS.CopyToClipboardAsync("image/png", ImageFactory!.ToPngBytes());
 			Snackbar.Add("QR Code copied to clipboard", Severity.Info);
 		}
 		catch (Exception ex)

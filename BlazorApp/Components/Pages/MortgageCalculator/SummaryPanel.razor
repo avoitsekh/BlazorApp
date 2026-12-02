@@ -1,5 +1,4 @@
-﻿<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
-<Panel OverlayTimeout="150">
+﻿<Panel OverlayTimeout="150">
 	<TitleContent>
 		<InfoLabel Title="@(currentSummaryPage == 0 ? "Summary" : "Statistics")">
 			<MessageContent>
@@ -43,7 +42,7 @@
 		<MudText>Loading...</MudText>
 	</OverlayContent> *@
 	<MainContent>
-		<MudCarousel Style="@($"min-height: {summaryPageHeight};")" @bind-SelectedIndex="currentSummaryPage" ShowArrows="false" ShowBullets="false" AutoCycle="false" EnableSwipeGesture="false" TData="object">
+		<MudCarousel Style="@($"min-height: {Height};")" @bind-SelectedIndex="currentSummaryPage" ShowArrows="false" ShowBullets="false" AutoCycle="false" EnableSwipeGesture="false" TData="object">
 			<MudCarouselItem Transition="@summaryPageTransition" Class="animation-duration">
 				<MudGrid Spacing="0">
 					<MudItem xs="6" sm="4" Class="order-1 order-sm-1">
@@ -124,14 +123,18 @@
 
 	[Parameter, EditorRequired]
 	public PaymentCollection Payments { get; set; }
+	
+	[CascadingParameter]
+	Breakpoint Breakpoint { get; set; }
 
 	int BalanceMaxYear => Payments?.Max(x => x.Year) ?? 1;
 
+	string Height => Breakpoint == Breakpoint.Xs ? heightForXs : heightForSmAndUp;
+
 	YearField? yearField;
 	int currentSummaryPage = 0;
-	string summaryPageHeight = summaryPageHeightForSmAndUp;
-	const string summaryPageHeightForXs = "580px";
-	const string summaryPageHeightForSmAndUp = "400px";
+	const string heightForXs = "580px";
+	const string heightForSmAndUp = "400px";
 	Transition summaryPageTransition = Transition.None;
 	PaymentStatistics statistics = new();
 
@@ -145,6 +148,12 @@
 			statistics = new(Payments);
 			statistics.CalculateSummary();
 			statistics.CalculateForYear(yearField?.Value ?? 0);
+		}
+
+		if (parameters.TryGetValue<Breakpoint>(nameof(Breakpoint), out var _breakpoint) && Breakpoint != _breakpoint)
+		{
+			Breakpoint = _breakpoint;
+			StateHasChanged();
 		}
 
 		return base.SetParametersAsync(ParameterView.Empty);
@@ -165,11 +174,6 @@
 			summaryPageTransition = Transition.Slide;
 		}
 		currentSummaryPage += increment;
-	}
-
-	void OnBreakpointChanged(Breakpoint breakpoint)
-	{
-		summaryPageHeight = breakpoint == Breakpoint.Xs ? summaryPageHeightForXs : summaryPageHeightForSmAndUp;
 	}
 
 }

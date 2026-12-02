@@ -1,6 +1,5 @@
 ﻿@using MudBlazor.Charts
 
-<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
 <div id="balance-line-chart" style="position: relative;">
 	<MudOverlay Visible="true" Absolute="true" />
 	<MudChart ChartType="ChartType.Line" ChartSeries="@series" ChartLabels="@XAxisLabels" ChartOptions="@options" Width="100%" Height="260px"
@@ -24,8 +23,11 @@
 	[Parameter, EditorRequired]
 	public PaymentCollection? Payments { get; set; }
 
+	[CascadingParameter]
+	Breakpoint Breakpoint { get; set; }
+
 	PaymentCollection? PaymentsNoExtras => Payments?.WithNoExtraPayments;
-	string ChartPadding => isXs ? "padding: var(--padding-xs)" : "padding: var(--padding-sm-and-up)";
+	string ChartPadding => Breakpoint == Breakpoint.Xs ? "padding: var(--padding-xs)" : "padding: var(--padding-sm-and-up)";
 
 	static readonly LineChartOptions options = new()
 	{
@@ -41,8 +43,6 @@
 	List<ChartSeries<double>> series = [];
 	string[] XAxisLabels = [];
 	bool showBalanceGraphOverlay = true;
-	bool isXs = false;
-
 
 	protected override bool ShouldRender()
 	{
@@ -63,6 +63,12 @@
 		{
 			Payments = _payments;
 			Draw();
+		}
+
+		if (parameters.TryGetValue<Breakpoint>(nameof(Breakpoint), out var _breakpoint) && Breakpoint != _breakpoint)
+		{
+			Breakpoint = _breakpoint;
+			StateHasChanged();
 		}
 	}
 
@@ -133,8 +139,4 @@
 		};
 	}
 
-	void OnBreakpointChanged(Breakpoint breakpoint)
-	{
-		isXs = breakpoint == Breakpoint.Xs;
-	}
 }

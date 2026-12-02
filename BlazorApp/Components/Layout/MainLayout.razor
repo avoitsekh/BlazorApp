@@ -30,7 +30,9 @@
 	</MudDrawer>
 	<MudMainContent Class="pt-13 pa-4">
 		<CascadingValue Value="@_isDarkMode" Name="*IsDarkMode*">
+		<CascadingValue Value="@_breakpoint">
 			@Body
+		</CascadingValue>
 		</CascadingValue>
 	</MudMainContent>
 
@@ -83,7 +85,7 @@
 
 	DrawerClipMode _drawerClipMode = DrawerClipMode.Never;
 	Color _navMenuColor => _isDarkMode ? Color.Tertiary : Color.Info;
-
+	Breakpoint _breakpoint = Breakpoint.Lg;
 
 	protected override void OnInitialized()
 	{
@@ -194,6 +196,7 @@
 		_showMenuButton = breakpoint == Breakpoint.Sm || breakpoint == Breakpoint.Xs;
 		_drawerClipMode = breakpoint == Breakpoint.Xs ? DrawerClipMode.Never : DrawerClipMode.Docked;
 		DrawerClose();
+		_breakpoint = breakpoint;
 	}
 
 	string blazorIcon = @"

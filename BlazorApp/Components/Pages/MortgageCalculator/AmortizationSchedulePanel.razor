@@ -29,7 +29,7 @@
 			<MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" AnchorOrigin="Origin.CenterCenter" TransformOrigin="Origin.TopRight" Disabled="@(!Payments.HasData())">
 				<MudMenuItem Label="@(paymentsTableExpanded ? "Contract" : "Expand")" OnClick="OnExpandOrContractClicked" Icon="@(paymentsTableExpanded ? Icons.Material.Filled.Compress : Icons.Material.Filled.Expand)" Class="pe-6" />
 				<MudDivider />
-				<MudMenuItem Label="Download as Excel" OnClick="OnDownloadAsExcelClicked" Icon="@Icons.Custom.FileFormats.FileExcel" Class="pe-6" />
+				<MudMenuItem Label="Download as Excel" OnClick="OnDownloadAsExcelClicked" Icon="@(downloadAsExcelInProgress ? downloadAsExcelProgress : downloadAsExcelIcon)" Class="pe-6" />
 			</MudMenu>
 		</MudStack>
 	</HeaderContent>
@@ -76,14 +76,33 @@
 
 </style>
 
+
 @code {
 
 	[Parameter, EditorRequired]
 	public PaymentCollection Payments { get; set; }
 
 	MudTable<Payment>? table;
-	bool paymentsTableExpanded = false;
+	bool paymentsTableExpanded;
+	bool downloadAsExcelInProgress;
 
+	const string downloadAsExcelIcon = Icons.Custom.FileFormats.FileExcel;
+	const string downloadAsExcelProgress =
+@"
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>
+	<g fill='currentColor' stroke='currentColor' stroke-width='7'>
+		<circle r='20' cx='140' cy='60'>
+			<animateTransform attributeName='transform' type='translate' calcMode='spline' dur='0.9' values='0 0;0 80;0 80;0 80;-80 80;' keySplines='.5 0 .5 1;.5 0 .5 1;.5 0 .5 1;.5 0 .5 1' repeatCount='indefinite'></animateTransform>
+		</circle>
+		<circle r='20' cx='60' cy='60'>
+			<animateTransform attributeName='transform' type='translate' calcMode='spline' dur='0.9' values='0 0;0 0;80 0;80 0;80 0;' keySplines='.5 0 .5 1;.5 0 .5 1;.5 0 .5 1;.5 0 .5 1' repeatCount='indefinite'></animateTransform>
+		</circle>
+		<circle r='20' cx='60' cy='140'>
+			<animateTransform attributeName='transform' type='translate' calcMode='spline' dur='0.9' values='0 0;0 0 ;0 0;0 -80;0 -80;' keySplines='.5 0 .5 1;.5 0 .5 1;.5 0 .5 1;.5 0 .5 1' repeatCount='indefinite'></animateTransform>
+		</circle>
+	</g>
+</svg>
+";
 
 	public override Task SetParametersAsync(ParameterView parameters)
 	{
@@ -98,22 +117,25 @@
 
 	async Task OnDownloadAsExcelClicked()
 	{
-		var filename = Constants.AmortizationScheduleExcelFilename;
-
-		try
+		if (!downloadAsExcelInProgress)
 		{
-			var bytes = ExportToExcel.GetByteArray(Payments);
-			await JS.DownloadFileAsync(filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);
-		}
-		catch (Exception ex)
-		{
-			await OnDownloadError((ex, filename));
-		}
-	}
+			try
+			{
+				downloadAsExcelInProgress = true;
+				await Task.Delay(150);
 
-	async Task OnDownloadError((Exception Exception, string Filename) args)
-	{
-		Snackbar.Add($"Error saving to '{args.Filename}'. {args.Exception.GetBaseException().Message}", Severity.Error);
+				var bytes = ExportToExcel.GetByteArray(Payments);
+				await JS.DownloadFileAsync(Constants.AmortizationScheduleExcelFilename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);
+			}
+			catch (Exception ex)
+			{
+				Snackbar.Add($"Error saving to '{Constants.AmortizationScheduleExcelFilename}'. {ex.GetBaseException().Message}", Severity.Error);
+			}
+			finally
+			{
+				downloadAsExcelInProgress = false;
+			}
+		}
 	}
 
 	async Task OnExpandOrContractClicked()
