@@ -25,7 +25,7 @@
 			<MudFabMenuItem EndIcon="@Icons.Material.Outlined.Email" Color="Color.Warning" Href="mailto:voitsekh@hotmail.com" Size="Size.Small" />
 		</MudFabMenu>
 	</MudAppBar>
-	<MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" Elevation="1" Variant="DrawerVariant.Mini" OpenMiniOnHover="true" Breakpoint="Breakpoint.Sm" Width="230px">
+	<MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" Elevation="1" Variant="DrawerVariant.Mini" OpenMiniOnHover="true" Breakpoint="Breakpoint.Sm" Width="20em">
 		<NavMenu MenuColor="@_navMenuColor" />
 	</MudDrawer>
 	<MudMainContent Class="pt-13 pa-4">
@@ -65,11 +65,19 @@
 		-webkit-backdrop-filter: blur(12px);
 	}
 
+	.mud-nav-link {
+		padding: .8em 1.5em .8em 1.5em;
+	}
+
 	.appbar-title {
 		white-space: nowrap;
 		text-overflow: ellipsis;
 		min-width: 40px;
 		overflow: hidden;
+	}
+
+	#layout {
+		--mud-drawer-width-mini-left: 5.2em;
 	}
 </style>
 

@@ -31,7 +31,7 @@ public sealed class PaymentStatistics(PaymentCollection? payments)
 		{
 			var details = payments!.Details;
 
-			EffectiveAnnualRate = payments.GetEffectiveAnnualRate(details.InterestRates.InitialRate) * 100;
+			EffectiveAnnualRate = Payment.GetEffectiveAnnualRate(details.InterestRates.InitialRate, details.CompoundPeriod) * 100;
 			PaymentAmount = payments.First().PaymentAmount;
 			InterestAmount = payments.First().InterestAmount;
 			PrincipalAmount = payments.First().PrincipalAmount;

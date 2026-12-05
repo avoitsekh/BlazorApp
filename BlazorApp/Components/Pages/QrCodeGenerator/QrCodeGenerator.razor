@@ -10,7 +10,8 @@
 
 <PageTitle>QR Code Generator</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Medium" Gutters="false">
+@* <MudContainer MaxWidth="MaxWidth.Medium" Gutters="false"> *@
+<MudContainer Gutters="false" Style="max-width: 80em">
 
 	<MudGrid Spacing="4">
 
@@ -124,10 +125,7 @@
 								<MudSelect T="string" @bind-Value="styling.Preset" @bind-Value:after="OnPresetChanged" Label="Preset" Variant="Variant.Text" Dense="false">
 									@foreach (var keyValuePair in presets)
 									{
-										if (keyValuePair.Key != PresetCollection.Custom)
-										{
-											<MudSelectItem Value="@keyValuePair.Key">@keyValuePair.Key</MudSelectItem>
-										}
+										<MudSelectItem Value="@keyValuePair.Key">@keyValuePair.Key</MudSelectItem>
 									}
 								</MudSelect>
 							</MudItem>
@@ -209,9 +207,10 @@
 @code {
 
 	string? errorMessage;
-	QrCodeOptions options = new();
-	QrCodeStyling styling = new();
-	PresetCollection presets = new();
+
+	readonly QrCodeOptions options = new();
+	readonly QrCodeStyling styling = new();
+	readonly PresetCollection presets = new();
 
 	QrCodeImageFactory? ImageFactory => field ??= new QrCodeImageFactory(options, styling);
 
