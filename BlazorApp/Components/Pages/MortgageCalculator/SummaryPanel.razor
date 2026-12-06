@@ -6,7 +6,7 @@
 					<MudText>1<sup>st</sup> page displays an overall summary about the mortgage, 2<sup>nd</sup> page displays various statistics for a given year.</MudText>
 					@if (currentSummaryPage == 0)
 					{
-						<MudText><b>@Constants.PaymentAmount:</b><br />Initial payment to be made when mortgage starts.</MudText>
+						<MudText><b>@Constants.PaymentDue:</b><br />Initial payment to be made when mortgage starts.</MudText>
 						<MudText><b>@Constants.InterestAmount:</b><br />Interest portion of the initial payment amount.</MudText>
 						<MudText><b>@Constants.PrincipalAmount:</b><br />Principal portion of the initial payment amount.</MudText>
 						<MudText>
@@ -46,7 +46,7 @@
 			<MudCarouselItem Transition="@summaryPageTransition" Class="animation-duration">
 				<MudGrid Spacing="0">
 					<MudItem xs="6" sm="4" Class="order-1 order-sm-1">
-						<DataField T="double?" Label="@Constants.PaymentAmount" Value="@statistics.PaymentAmount" Format="N2" />
+						<DataField T="double?" Label="@Constants.PaymentDue" Value="@statistics.PaymentDue" Format="N2" />
 					</MudItem>
 					<MudItem xs="6" sm="4" Class="order-3 order-sm-2">
 						<DataField T="double?" Label="@Constants.InterestAmount" Value="@statistics.InterestAmount" Format="N2" />

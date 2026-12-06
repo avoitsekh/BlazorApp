@@ -26,7 +26,7 @@
 	[CascadingParameter]
 	Breakpoint Breakpoint { get; set; }
 
-	PaymentCollection? PaymentsNoExtras => Payments?.WithNoExtraPayments;
+	PaymentCollection? PaymentsNoExtras => Payments?.ExcludingExtraPayments;
 	string ChartPadding => Breakpoint == Breakpoint.Xs ? "padding: var(--padding-xs)" : "padding: var(--padding-sm-and-up)";
 
 	static readonly LineChartOptions options = new()
@@ -95,14 +95,14 @@
 			series.Add(new()
 			{
 				Name = "Without extra payments",
-				Data = PaymentsNoExtras!.Select(x => x.Balance).ToArray(),
+				Data = PaymentsNoExtras!.Select(x => x.RemainingBalance).ToArray(),
 			});
 		}
 
 		series.Add(new()
 		{
 			Name = "With extra payments",
-			Data = Payments!.Select(x => x.Balance).ToArray(),
+			Data = Payments!.Select(x => x.RemainingBalance).ToArray(),
 		});
 
 		options.ShowLegend = series.Count > 1;

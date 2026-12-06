@@ -1,45 +1,45 @@
-﻿using static BlazorApp.Components.Pages.MortgageCalculator.MortgageDetails;
+﻿using System.Collections;
 
 namespace BlazorApp.Components.Pages.MortgageCalculator;
 
-public sealed class PaymentCollection : List<Payment>
+public sealed class PaymentCollection : IReadOnlyList<Payment>
 {
 	public readonly MortgageDetails Details;
+	readonly List<Payment> payments;
 
-	public bool HasExtraPayments => this.Any(x => x.ExtraAmount > 0D);
+	public PaymentCollection? ExcludingExtraPayments { get; private set; }
 
-	public PaymentCollection? WithNoExtraPayments { get; private set; }
-
-	PaymentCollection(MortgageDetails settings)
-		: base(settings.PaymentCount)
+	PaymentCollection(MortgageDetails details)
 	{
-		Details = settings;
+		Details = details;
+		payments = new(details.PaymentCount);
 	}
 
 	public static PaymentCollection Create(MortgageDetails details)
 	{
 		var result = new PaymentCollection(details);
+
 		if (details.HasExtraPayments)
 		{
-			result.WithNoExtraPayments = new PaymentCollection(details);
-			result.WithNoExtraPayments.CalculateAmortizationSchedule(false);
-			result.CalculateAmortizationSchedule(true);
+			var list = new PaymentCollection(details);
+			list.Populate(countExtraPayments: !details.HasExtraPayments);
+			result.ExcludingExtraPayments = list;
 		}
-		else
-		{
-			result.CalculateAmortizationSchedule(false);
-		}
+
+		result.Populate(countExtraPayments: details.HasExtraPayments);
 		return result;
 	}
 
-	void CalculateAmortizationSchedule(bool countExtraPayments)
+	void Populate(bool countExtraPayments)
 	{
-		var payment = new Payment(Details, parent: this, countExtraPayments: countExtraPayments);
-		Add(payment);
-		while ((payment = payment.CreateNext()) != null)
+		var payment = new Payment(Details, countExtraPayments: countExtraPayments);
+
+		do
 		{
-			Add(payment);
+			payments.Add(payment);
+			payment = payment.CreateNext();
 		}
+		while (payment != null);
 	}
 
 	public Payment? GetLastPaymentForYear(int year)
@@ -47,11 +47,27 @@ public sealed class PaymentCollection : List<Payment>
 		return this.FirstOrDefault(x => x.Year.HasValue && x.Year.Value == year);
 	}
 
-	public List<Payment> GetAllPaymentsForPeriod(int fromPayment, int toPayment)
+	public List<Payment> GetPaymentsForPeriod(int fromPayment, int toPayment)
 	{
 		return this.Where(x => x.Number >= fromPayment && x.Number <= toPayment).ToList();
 	}
 
+	#region IReadOnlyList
+
+	public int Count => payments.Count;
+	public Payment this[int index] => payments[index];
+
+	public IEnumerator<Payment> GetEnumerator()
+	{
+		return payments.GetEnumerator();
+	}
+
+	IEnumerator IEnumerable.GetEnumerator()
+	{
+		return ((IEnumerable)payments).GetEnumerator();
+	}
+
+	#endregion
 }
 
 public static class PaymentCollectionExtensionMethods

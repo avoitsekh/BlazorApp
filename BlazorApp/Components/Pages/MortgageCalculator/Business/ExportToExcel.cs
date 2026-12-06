@@ -17,12 +17,12 @@ public static class ExportToExcel
 			Constants.No,
 			Constants.PaymentDate,
 			Constants.Year,
-			Constants.Interest,
+			Constants.AnnualInterest,
 			Constants.PaymentPeriod,
 			Constants.InterestAmount,
 			Constants.PrincipalAmount,
 			Constants.ExtraAmount,
-			Constants.PaymentAmount,
+			Constants.PaymentDue,
 			Constants.RemainingBalance,
 		};
 
@@ -31,13 +31,13 @@ public static class ExportToExcel
 			nameof(Payment.Number),
 			nameof(Payment.PaymentDate),
 			nameof(Payment.Year),
-			nameof(Payment.Interest),
+			nameof(Payment.AnnualInterestRateFormatted),
 			nameof(Payment.PaymentPeriod),
 			nameof(Payment.InterestAmount),
 			nameof(Payment.PrincipalAmount),
 			nameof(Payment.ExtraAmount),
-			nameof(Payment.PaymentAmount),
-			nameof(Payment.Balance),
+			nameof(Payment.PaymentDueIncludingExtraAmount),
+			nameof(Payment.RemainingBalance),
 		};
 
 		var table = new List<object[]>(payments.Count + 1);

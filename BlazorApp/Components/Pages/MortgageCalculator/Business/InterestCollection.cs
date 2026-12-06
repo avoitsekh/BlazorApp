@@ -54,14 +54,14 @@ public sealed class InterestCollection : IList<Interest>
 		return _interests.LastOrDefault(x => x.EffectiveDate <= effectiveDate)?.Rate ?? InitialRate;
 	}
 
-	public double[] GetRatesForPeriod(DateTime from, DateTime to)
+	public IReadOnlyList<double> GetRatesForPeriod(DateTime from, DateTime to)
 	{
 		List<double> result = new(4)
 		{
 			GetRate(from)
 		};
 		result.AddRange(_interests.Where(x => x.EffectiveDate > from && x.EffectiveDate < to).Select(x => x.Rate));
-		return result.ToArray();
+		return result;
 	}
 
 	#region IList

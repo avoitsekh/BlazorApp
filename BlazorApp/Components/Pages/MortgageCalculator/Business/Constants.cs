@@ -66,7 +66,7 @@ public static class Constants
 	public const string Amount = "Amount";
 	public const string BeginAtPaymentNo = "Begin at Payment No.";
 	public const string EndAtPaymentNo = "End at Payment No.";
-	public const string PaymentAmount = "Payment Amount";
+	public const string PaymentDue = "Payment Due";
 	public const string InterestAmount = "Interest Amount";
 	public const string PrincipalAmount = "Principal Amount";
 	public const string EffectiveAnnualRate = "Effective Annual Rate";
@@ -82,7 +82,7 @@ public static class Constants
 	public const string No = "No.";
 	public const string PaymentDate = "Payment Date";
 	public const string Year = "Year";
-	public const string Interest = "Interest";
+	public const string AnnualInterest = "Annual %";
 	public const string PaymentPeriod = "Payment Period";
 	public const string ExtraAmount = "Extra Amount";
 	public const string RemainingBalance = "Remaining Balance";

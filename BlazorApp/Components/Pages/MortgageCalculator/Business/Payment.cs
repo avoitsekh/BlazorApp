@@ -1,5 +1,6 @@
 ﻿
 using static BlazorApp.Components.Pages.MortgageCalculator.MortgageDetails;
+using static MudBlazor.CategoryTypes;
 
 namespace BlazorApp.Components.Pages.MortgageCalculator;
 
@@ -8,174 +9,150 @@ public sealed class Payment
 	public int Number { get; private set; }
 	public DateTime PaymentDate { get; private set; }
 	public int? Year { get; private set; }
-	public string? Interest { get; private set; }
+	public string? AnnualInterestRateFormatted { get; private set; }
 	public string? PaymentPeriod { get; private set; }
 	public double InterestAmount { get; private set => field = RoundToCents(value); }
 	public double PrincipalAmount { get; private set => field = RoundToCents(value); }
 	public double ExtraAmount { get; private set => field = RoundToCents(value); }
-	public double PaymentAmount { get; private set => field = RoundToCents(value); }
-	public double Balance { get; private set => field = RoundToCents(value); }
+	public double PaymentDue { get; set => field = RoundToCents(value); }
+	public double PaymentDueIncludingExtraAmount => RoundToCents(PaymentDue + ExtraAmount);
+	public double RemainingBalance { get; private set => field = RoundToCents(value); }
+	public double EffectiveAnnualRate => Compound(interestRateOnPaymentDate, details.CompoundPeriod, 1) * 100;
 
-	readonly MortgageDetails Details;
+	DateTime PreviousPaymentDate => previousPayment?.PaymentDate ?? details.AdvanceDate;
+	double PreviousRemainingBalance => previousPayment?.RemainingBalance ?? details.LoanAmount;
+
+	readonly MortgageDetails details;
 	readonly Payment? previousPayment;
-	readonly PaymentCollection? Parent;
 	readonly bool countExtraPayments;
 
-	double currentRate;
-	double CurrentPaymentAmount { get; set => field = RoundToCents(value); }
+	IReadOnlyList<Payment>? paymentListExcludingExtraPayments;
+	IReadOnlyList<double>? interestRatesForPaymentPeriod;
+	double interestRateOnPaymentDate;
 	bool isLastPayment;
 	int year;
 
-	public Payment(MortgageDetails details, PaymentCollection? parent = null, bool countExtraPayments = false)
-		: this(details, null, parent, countExtraPayments)
+
+	public Payment(MortgageDetails details, bool countExtraPayments = false)
+		: this(details, countExtraPayments, null)
 	{
 		Calculate();
 	}
 
-	Payment(MortgageDetails details, Payment? previousPayment = null, PaymentCollection? parent = null, bool countExtraPayments = false)
+	Payment(MortgageDetails details, bool countExtraPayments, Payment? previousPayment)
 	{
-		this.Details = details;
+		this.details = details;
 		this.previousPayment = previousPayment;
-		Parent = parent;
 		this.countExtraPayments = countExtraPayments;
 	}
 
-	public Payment? CreateNext(bool? countExtraPaymentsOverride = null)
+	public Payment? CreateNext()
 	{
-		return new Payment(Details, this, Parent, countExtraPayments: countExtraPaymentsOverride ?? countExtraPayments).Calculate();
+		CreatePaymentListExcludingExtraPaymentsIfNeeded();
+		return new Payment(details, countExtraPayments, this) { paymentListExcludingExtraPayments = this.paymentListExcludingExtraPayments }.Calculate();
 	}
 
-	public Payment? Calculate()
+	void CreatePaymentListExcludingExtraPaymentsIfNeeded()
 	{
-		if (previousPayment != null && (previousPayment.Number == Details.PaymentCount || previousPayment.isLastPayment))
+		if (countExtraPayments && paymentListExcludingExtraPayments == null && details.HasExtraPayments)
+		{
+			var list = new List<Payment>(details.PaymentCount);
+			var payment = new Payment(details, countExtraPayments: false);
+
+			do
+			{
+				list.Add(payment);
+				payment = payment.CreateNext();
+			}
+			while (payment != null);
+
+			paymentListExcludingExtraPayments = list;
+		}
+	}
+
+	Payment? Calculate()
+	{
+		if (previousPayment != null && (previousPayment.Number == details.PaymentCount || previousPayment.isLastPayment))
 		{
 			return null;
 		}
 
 		Number = previousPayment?.Number + 1 ?? 1;
-		PaymentDate = GetNextPaymentDate(previousPayment?.PaymentDate ?? Details.AdvanceDate, Number);
+		PaymentDate = CalculatePaymentDate();
 
-		if (previousPayment == null)
+		interestRatesForPaymentPeriod = details.IsFixed 
+			? [details.InterestRates.InitialRate] 
+			: details.InterestRates.GetRatesForPeriod(PreviousPaymentDate, PaymentDate);
+		AnnualInterestRateFormatted = string.Join(" → ", interestRatesForPaymentPeriod.Select(x => string.Format("{0}%", x)));
+
+		PaymentPeriod = string.Format("{0:yyyy-MM-dd} → {1:yyyy-MM-dd}", PreviousPaymentDate, PaymentDate.AddDays(-1));
+
+		PaymentDue = CalculatePaymentDue();
+		InterestAmount = details.InterestAccrualMethod == InterestAccrualMethods.PerDay
+				? CalculateInterestAmountAccruingDaily()
+				: CalculateInterestAmount();
+		PrincipalAmount = PaymentDue - InterestAmount;
+		ExtraAmount = countExtraPayments ? details.ExtraPayments.GetExtraPaymentAmounts(Number) : 0D;
+		RemainingBalance = PreviousRemainingBalance - PrincipalAmount - ExtraAmount;
+
+		isLastPayment = AdjustAmountsIfLastPayment();
+
+		year = previousPayment?.year ?? 1;
+		Year = (Number % details.PaymentFrequency == 0 || isLastPayment) ? year++ : null;
+
+		return this;
+	}
+
+	bool AdjustAmountsIfLastPayment()
+	{
+		var isLast = false;
+
+		if (RemainingBalance <= 0)
 		{
-			currentRate = Details.InterestRates.InitialRate;
-			CurrentPaymentAmount = CalculatePaymentAmount(currentRate, Details.PaymentCount, previousPayment?.Balance ?? Details.LoanAmount);
-		}
-		else
-		{
-			if (Details.IsFixed)
-			{
-				CurrentPaymentAmount = previousPayment.CurrentPaymentAmount;
-			}
-			else
-			{
-				currentRate = Details.InterestRates.GetRate(PaymentDate);
-
-				if (currentRate != previousPayment.currentRate && Details.IsARM)
-				{
-					if (countExtraPayments && (Parent?.WithNoExtraPayments.HasData() ?? false))
-					{
-						CurrentPaymentAmount = CalculatePaymentAmount(currentRate, Details.PaymentCount - Number, Parent.WithNoExtraPayments[Number - 1].Balance);
-
-						//var paymentCount111 = 1;
-						//Payment? ppp = previousPayment;
-						//for (int i = ppp.Number + 1; i <= Details.PaymentCount; i++)
-						//{
-						//	ppp = ppp.CreateNext(false);
-						//	if (ppp == null)
-						//	{
-						//		paymentCount111 = i;
-						//		break;
-						//	}
-						//}
-						//CurrentPaymentAmount = CalculatePaymentAmount(currentRate, paymentCount111, previousPayment.Balance);
-
-					}
-					else
-					{
-						// previousPayment.Balance instead of old logic's balance?
-						CurrentPaymentAmount = CalculatePaymentAmount(currentRate, Details.PaymentCount - Number, previousPayment.Balance);
-					}
-				}
-				else
-				{
-					CurrentPaymentAmount = previousPayment.CurrentPaymentAmount;
-				}
-			}
-		}
-		
-		InterestAmount = CalculateInterestAmount(previousPayment?.PaymentDate ?? Details.AdvanceDate, PaymentDate, previousPayment?.Balance ?? Details.LoanAmount);
-		PrincipalAmount = CurrentPaymentAmount - InterestAmount;
-
-		ExtraAmount = countExtraPayments ? Details.ExtraPayments.GetExtraPaymentAmounts(Number) : 0D;
-		Balance = (previousPayment?.Balance ?? Details.LoanAmount) - PrincipalAmount - ExtraAmount;
-
-
-		if (Balance <= 0)
-		{
-			ExtraAmount += Balance;
+			ExtraAmount += RemainingBalance;
 			if (ExtraAmount < 0)
 			{
 				PrincipalAmount += ExtraAmount;
 				ExtraAmount = 0;
 			}
-			CurrentPaymentAmount = InterestAmount + PrincipalAmount;
-			Balance = 0;
-			isLastPayment = true;
+			isLast = true;
 		}
-		else if (Number == Details.PaymentCount && Balance > 0 && !Details.IsVRM)
+		else if (Number == details.PaymentCount && RemainingBalance > 0 && !details.IsVRM)
 		{
-			PrincipalAmount += Balance;
-			CurrentPaymentAmount = InterestAmount + PrincipalAmount;
-			Balance = 0;
+			PrincipalAmount += RemainingBalance;
+			isLast = true;
 		}
 
-		double[] ratesForPeriod = Details.IsFixed ? [Details.InterestRates.InitialRate] : Details.InterestRates.GetRatesForPeriod(previousPayment?.PaymentDate ?? Details.AdvanceDate, PaymentDate);
-		Interest = string.Join(" → ", ratesForPeriod.Select(x => string.Format("{0}%", x)));
+		if (isLast)
+		{
+			PaymentDue = InterestAmount + PrincipalAmount;
+			RemainingBalance = 0;
+		}
 
-		PaymentPeriod = string.Format("{0:yyyy-MM-dd} → {1:yyyy-MM-dd}", previousPayment?.PaymentDate ?? Details.AdvanceDate, PaymentDate.AddDays(-1));
-
-		year = previousPayment?.year ?? 1;
-		Year = (Number % Details.PaymentFrequency == 0 || isLastPayment) ? year++ : null;
-		PaymentAmount = CurrentPaymentAmount + ExtraAmount;
-
-		return this;
+		return isLast;
 	}
 
-#region Interest Amount
+	static double RoundToCents(double amount) => Math.Round(amount, 2);
 
-	double CalculateInterestAmount(DateTime from, DateTime to, double balance)
+	#region Interest Amount
+
+	double CalculateInterestAmount()
 	{
-		return Details.InterestAccrualMethod == InterestAccrualMethods.PerDay
-				? CalculateInterestAmountForPeriod(from, to, balance)
-				: CalculateInterestAmountForPayment(from, to, balance);
+		bool paymentPeriodHasInterestRateChange = interestRatesForPaymentPeriod!.Count > 1;
+
+		return paymentPeriodHasInterestRateChange
+			? CalculateInterestAmountAccruingDaily()
+			: PreviousRemainingBalance * GetEffectiveAnnualRatePerPayment(interestRatesForPaymentPeriod[0]);
 	}
 
-	double CalculateInterestAmountForPeriod(DateTime from, DateTime to, double balance)
+	double CalculateInterestAmountAccruingDaily()
 	{
 		var result = 0D;
 
-		for (var day = from.Date; day.Date < to.Date; day = day.AddDays(1))
+		for (var day = PreviousPaymentDate.Date; day.Date < PaymentDate.Date; day = day.AddDays(1))
 		{
-			var interestRateForDay = Details.InterestRates.GetRate(day);
-			result += balance * GetEffectiveAnnualRatePerDay(interestRateForDay, day);
-		}
-
-		return result;
-	}
-
-	double CalculateInterestAmountForPayment(DateTime from, DateTime to, double balance)
-	{
-		double result = 0D;
-		double[] ratesForPeriod = Details.InterestRates.GetRatesForPeriod(from, to);
-
-		if (ratesForPeriod.Length == 1)
-		{
-			double ratePerPayment = GetEffectiveAnnualRatePerPayment(ratesForPeriod[0]);
-			result = balance * ratePerPayment;
-		}
-		else
-		{
-			result = CalculateInterestAmountForPeriod(from, to, balance);
+			var interestRateForDay = details.InterestRates.GetRate(day);
+			result += PreviousRemainingBalance * GetEffectiveAnnualRatePerDay(interestRateForDay, day);
 		}
 
 		return result;
@@ -183,101 +160,117 @@ public sealed class Payment
 
 	double GetEffectiveAnnualRatePerPayment(double contractRate)
 	{
-		return Compound(contractRate, Details.CompoundPeriod, Details.PaymentFrequency);
+		return Compound(contractRate, details.CompoundPeriod, details.PaymentFrequency);
 	}
 
 	double GetEffectiveAnnualRatePerDay(double contractRate, DateTime date)
 	{
 		var daysInYear = 365;
 
-		if (Details.FiscalYear == FiscalYears._365or366)
+		if (details.FiscalYear == FiscalYears._365or366)
 		{
 			var isLeapYear = DateTime.IsLeapYear(date.Year);
 			daysInYear = isLeapYear ? 366 : 365;
 		}
-		else if (Details.FiscalYear == FiscalYears._360)
+		else if (details.FiscalYear == FiscalYears._360)
 		{
 			daysInYear = 360;
 		}
 
-		return Compound(contractRate, Details.CompoundPeriod, daysInYear);
-	}
-
-	public static double GetEffectiveAnnualRate(double contractRate, int compoundPeriod)
-	{
-		return Compound(contractRate, compoundPeriod, 1);
+		return Compound(contractRate, details.CompoundPeriod, daysInYear);
 	}
 
 	static double Compound(double contractRate, double compoundPeriod, int denominator)
 	{
-		var rate = contractRate / 100;
-		return compoundPeriod == 0D
-			? rate / denominator
-			: Math.Pow(1D + rate / compoundPeriod, compoundPeriod / denominator) - 1;
+		double rate = Math.Round(contractRate / 100, 4);
+		return compoundPeriod == 0D ? rate / denominator : Math.Pow(1D + rate / compoundPeriod, compoundPeriod / denominator) - 1;
 	}
 
-#endregion
+	#endregion
 
-#region Payment Date
+	#region Payment Date
 
-	DateTime GetNextPaymentDate(DateTime currentDate, int currentPaymentNumber)
+	DateTime CalculatePaymentDate()
 	{
 		var result = DateTime.MinValue;
-		var fpdate = Details.AdvanceDate;
+		var fpdate = details.AdvanceDate;
 		var anchor = fpdate.Day;
+		var previousDate = PreviousPaymentDate;
+		var currentPaymentNumber = Number;
 
-		switch (Details.PaymentFrequency)
+		switch (details.PaymentFrequency)
 		{
 			case 12:
-				result = GetAnchorDate(currentDate.AddMonths(1), anchor);
+				result = GetAnchorDate(previousDate.AddMonths(1), anchor);
 				break;
 
 			case 24:
 				if (++currentPaymentNumber % 2 == 0)
 				{
-					result = anchor >= 15 ? GetAnchorDate(currentDate.AddMonths(1), fpdate.AddDays(-14).Day) : currentDate.AddDays(14);
+					result = anchor >= 15 ? GetAnchorDate(previousDate.AddMonths(1), fpdate.AddDays(-14).Day) : previousDate.AddDays(14);
 				}
 				else
 				{
-					result = GetAnchorDate(anchor >= 15 ? currentDate : currentDate.AddMonths(1), anchor);
+					result = GetAnchorDate(anchor >= 15 ? previousDate : previousDate.AddMonths(1), anchor);
 				}
 				break;
 
 			case 52:
-				result = currentDate.AddDays(7);
+				result = previousDate.AddDays(7);
 				break;
 
 			case 26:
-				result = currentDate.AddDays(14);
+				result = previousDate.AddDays(14);
 				break;
 		}
 
 		return result;
 	}
 
-	DateTime GetAnchorDate(DateTime date, int day)
-	{
-		return new DateTime(date.Year, date.Month, Math.Min(day, DateTime.DaysInMonth(date.Year, date.Month)));
-	}
+	static DateTime GetAnchorDate(DateTime date, int day) 
+		=> new(date.Year, date.Month, Math.Min(day, DateTime.DaysInMonth(date.Year, date.Month)));
 
 	#endregion
 
-#region Payment Amount
+	#region Payment Due
 
-	double CalculatePaymentAmount(double interestRate, int paymentCount, double balance)
+	double CalculatePaymentDue()
 	{
-		double ratePerPayment = GetEffectiveAnnualRatePerPayment(interestRate);
-		return PMT(ratePerPayment, paymentCount, balance);
+		double result = 0D;
+
+		if (previousPayment == null)
+		{
+			interestRateOnPaymentDate = details.InterestRates.InitialRate;
+			result = PMT(interestRateOnPaymentDate, details.PaymentCount, PreviousRemainingBalance);
+		}
+		else
+		{
+			interestRateOnPaymentDate = details.IsFixed ? previousPayment.interestRateOnPaymentDate : details.InterestRates.GetRate(PaymentDate);
+
+			if (details.IsFixed || details.IsVRM || interestRateOnPaymentDate == previousPayment.interestRateOnPaymentDate)
+			{
+				result = previousPayment.PaymentDue;
+			}
+			else
+			{
+				var calculateAgainstBalance = countExtraPayments && paymentListExcludingExtraPayments?.Count > 0
+						? paymentListExcludingExtraPayments[Number - 1].RemainingBalance
+						: previousPayment.RemainingBalance;
+				result = PMT(interestRateOnPaymentDate, details.PaymentCount - Number, calculateAgainstBalance);
+			}
+		}
+
+		return result;
 	}
 
-	double PMT(double rate, int numberOfPayments, double loanAmount)
+	double PMT(double contractRate, int paymentCount, double balance)
 	{
-		var denominator = Math.Pow(1 + rate, numberOfPayments) - 1;
-		return Math.Round((rate + (rate / denominator)) * loanAmount, 2);
+		double rate = GetEffectiveAnnualRatePerPayment(contractRate);
+		var denominator = Math.Pow(1 + rate, paymentCount) - 1;
+
+		return Math.Round((rate + (rate / denominator)) * balance, 2);
 	}
 
 	#endregion
-
-	double RoundToCents(double amount) => Math.Round(amount, 2);
 
 }

@@ -16,7 +16,7 @@ public sealed class PaymentStatistics(PaymentCollection? payments)
 	public int? NumberOfPayments;
 	public double? InterestSavings;
 
-	public double? PaymentAmount;
+	public double? PaymentDue;
 	public double? InterestAmount;
 	public double? PrincipalAmount;
 	public double? EffectiveAnnualRate;
@@ -29,12 +29,13 @@ public sealed class PaymentStatistics(PaymentCollection? payments)
 	{
 		if (payments.HasData())
 		{
-			var details = payments!.Details;
+			var details = payments.Details;
+			var payment = payments.First();
 
-			EffectiveAnnualRate = Payment.GetEffectiveAnnualRate(details.InterestRates.InitialRate, details.CompoundPeriod) * 100;
-			PaymentAmount = payments.First().PaymentAmount;
-			InterestAmount = payments.First().InterestAmount;
-			PrincipalAmount = payments.First().PrincipalAmount;
+			EffectiveAnnualRate = payment.EffectiveAnnualRate;
+			PaymentDue = payment.PaymentDue;
+			InterestAmount = payment.InterestAmount;
+			PrincipalAmount = payment.PrincipalAmount;
 
 			var totalDays = (payments.Last().PaymentDate - details.AdvanceDate).TotalDays;
 			YearsToPayOff = Math.Round(totalDays / yearAverageDays, 1);
@@ -53,20 +54,20 @@ public sealed class PaymentStatistics(PaymentCollection? payments)
 				{
 					int lastPaymentNumber = lastPayment.Number;
 					LastPaymentDate = lastPayment.PaymentDate;
-					RemainingBalance = lastPayment.Balance;
+					RemainingBalance = lastPayment.RemainingBalance;
 
-					var paymentsForPeriod = payments.GetAllPaymentsForPeriod(1, lastPaymentNumber);
+					var paymentsForPeriod = payments.GetPaymentsForPeriod(1, lastPaymentNumber);
 					InterestPaid = Math.Round(paymentsForPeriod.Sum(x => x.InterestAmount), 2);
 					PrincipalPaid = Math.Round(paymentsForPeriod.Sum(x => x.PrincipalAmount), 2);
 					ExtraPaid = Math.Round(paymentsForPeriod.Sum(x => x.ExtraAmount), 2);
-					TotalPaid = Math.Round(paymentsForPeriod.Sum(x => x.PaymentAmount), 2);
+					TotalPaid = Math.Round(paymentsForPeriod.Sum(x => x.PaymentDueIncludingExtraAmount), 2);
 					NumberOfPayments = paymentsForPeriod.Count;
 
-					var paymentsNoExtras = payments.WithNoExtraPayments;
+					var paymentsNoExtras = payments.ExcludingExtraPayments;
 					if (paymentsNoExtras.HasData())
 					{
 						var lastPaymentNoExtras = paymentsNoExtras!.GetLastPaymentForYear(year);
-						var paymentsForPeriodNoExtras = paymentsNoExtras.GetAllPaymentsForPeriod(1, lastPaymentNumber);
+						var paymentsForPeriodNoExtras = paymentsNoExtras.GetPaymentsForPeriod(1, lastPaymentNumber);
 						var interestPaidNoExtras = Math.Round(paymentsForPeriodNoExtras.Sum(x => x.InterestAmount), 2);
 						InterestSavings = interestPaidNoExtras - InterestPaid;
 					}
