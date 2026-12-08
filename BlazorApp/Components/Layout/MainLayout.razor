@@ -1,43 +1,32 @@
 ﻿@inherits LayoutComponentBase
 
-@inject AppBarOptions AppBar
-
-<MudThemeProvider @ref="_mudThemeProvider" Theme="@_theme" IsDarkMode="_isDarkMode" />
+<MudThemeProvider @ref="mudThemeProvider" Theme="@theme" IsDarkMode="isDarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 <MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
 <JSExtensionsProvider />
 
-<MudLayout id="layout">
-
-	<MudAppBar Dense Elevation="0">
-		@if (_showMenuButton)
-		{
-			<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" Class="mr-2" />
-		}
-		<h2 class="appbar-title">@AppBar.Title</h2>
-		<MudSpacer />
-		<MudIconButton Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="@DarkModeToggle" />
-		<MudFabMenu StartIcon="@Icons.Material.Outlined.Link" DropShadow="false" Direction="Direction.Bottom" DampenItemsBackgroundColor="false" Size="Size.Small" OpenOnMouseHover="true" ButtonClass="fab-button-links">
-			<MudFabMenuItem EndIcon="@Icons.Custom.Brands.LinkedIn" Color="Color.Info" Href="https://www.linkedin.com/in/voitsekh" Target="_blank" Size="Size.Small" />
-			<MudFabMenuItem EndIcon="@Icons.Custom.Brands.GitHub" Color="Color.Success" Href="https://github.com/avoitsekh/BlazorApp" Target="_blank" Size="Size.Small" />
-			<MudFabMenuItem EndIcon="@Icons.Material.Outlined.Email" Color="Color.Warning" Href="mailto:voitsekh@hotmail.com" Size="Size.Small" />
-		</MudFabMenu>
-	</MudAppBar>
-	<MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" Elevation="1" Variant="DrawerVariant.Mini" OpenMiniOnHover="true" Breakpoint="Breakpoint.Sm" Width="20em">
-		<NavMenu MenuColor="@_navMenuColor" />
-	</MudDrawer>
-	<MudMainContent Class="pt-13 pa-4">
-		<CascadingValue Value="@_isDarkMode" Name="*IsDarkMode*">
-		<CascadingValue Value="@_breakpoint">
-			@Body
+@if (showLoadingScreen)
+{
+	<LoadingScreen />
+}
+else
+{
+	<MudLayout id="layout">
+		<CascadingValue Value="@isDarkMode" Name="*IsDarkMode*">
+			<CascadingValue Value="@breakpoint">
+				<AppBar MenuButtonClicked="DrawerToggle" DarkLightModeButtonClicked="DarkModeToggle" IsDarkModeSystemPreference="isDarkModeSystemPreference" />
+				<MudDrawer id="nav-drawer" @bind-Open="drawerOpen" Elevation="1" Variant="DrawerVariant.Mini" OpenMiniOnHover="true" Breakpoint="Breakpoint.Sm" Width="20em">
+					<NavMenu />
+				</MudDrawer>
+				<MudMainContent Class="pt-13 pa-4">
+					@Body
+				</MudMainContent>
+			</CascadingValue>
 		</CascadingValue>
-		</CascadingValue>
-	</MudMainContent>
-
-</MudLayout>
-
+	</MudLayout>
+}
 
 <div id="blazor-error-ui" data-nosnippet>
 	An unhandled error has occurred.
@@ -46,34 +35,8 @@
 </div>
 
 <style>
-	.fab-button-links {
-		background-color: transparent;
-		color: unset;
-	}
-
-	.fab-button-links:hover {
-		background-color: var(--mud-palette-action-default-hover);
-	}
-
-	.mud-fab-menu-item {
-		color: white;
-	}
-
-	.mud-appbar {
-		background: rgba(255, 255, 255, 0);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-	}
-
 	.mud-nav-link {
 		padding: .8em 1.5em .8em 1.5em;
-	}
-
-	.appbar-title {
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		min-width: 40px;
-		overflow: hidden;
 	}
 
 	#layout {
@@ -81,64 +44,20 @@
 	}
 </style>
 
+
 @code {
 
-	bool _drawerOpen = false;
-	bool _isDarkMode = true;
-	bool _showMenuButton = false;
-	bool _isDarkModeSystemPreference = false;
+	bool drawerOpen = false;
+	bool isDarkMode = false;
+	bool isDarkModeSystemPreference = false;
+	bool showLoadingScreen = true;
+	Action? debounceHideLoadingScreen;
 
-	MudTheme? _theme;
-	MudThemeProvider? _mudThemeProvider;
+	MudTheme? theme;
+	MudThemeProvider? mudThemeProvider;
 
-	DrawerClipMode _drawerClipMode = DrawerClipMode.Never;
-	Color _navMenuColor => _isDarkMode ? Color.Tertiary : Color.Info;
-	Breakpoint _breakpoint = Breakpoint.Lg;
-
-	protected override void OnInitialized()
-	{
-		base.OnInitialized();
-
-		_theme = new()
-		{
-			PaletteLight = _lightPalette,
-			PaletteDark = _darkPalette,
-			LayoutProperties = new LayoutProperties(),
-			ZIndex = new ZIndex()
-			{
-				AppBar = 1100,
-				Drawer = 1200
-			}
-		};
-	}
-
-	protected override async Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			AppBar.ValueChanged += (o, e) => StateHasChanged();
-			_isDarkMode = _isDarkModeSystemPreference = await _mudThemeProvider!.GetSystemDarkModeAsync();
-			StateHasChanged();
-		}
-	}
-
-	void DrawerClose()
-	{
-		if (_drawerOpen)
-		{
-			_drawerOpen = false;
-		}
-	}
-
-	void DrawerToggle()
-	{
-		_drawerOpen = !_drawerOpen;
-	}
-
-	void DarkModeToggle()
-	{
-		_isDarkMode = !_isDarkMode;
-	}
+	DrawerClipMode drawerClipMode = DrawerClipMode.Never;
+	Breakpoint breakpoint = Breakpoint.Lg;
 
 	readonly PaletteLight _lightPalette = new()
 	{
@@ -184,34 +103,61 @@
 		DarkDarken = "#232332",
 	};
 
-	string DarkLightModeButtonIcon
+
+	protected override void OnInitialized()
 	{
-		get
+		theme = new()
 		{
-			if (_isDarkModeSystemPreference)
+			PaletteLight = _lightPalette,
+			PaletteDark = _darkPalette,
+			LayoutProperties = new LayoutProperties(),
+			ZIndex = new ZIndex()
 			{
-				return _isDarkMode ? Icons.Material.Outlined.LightMode : Icons.Material.Filled.AutoMode;
+				AppBar = 1100,
+				Drawer = 1200
 			}
-			else
-			{
-				return _isDarkMode ? Icons.Material.Filled.AutoMode : Icons.Material.Outlined.DarkMode;
-			}
+		};
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			isDarkMode = isDarkModeSystemPreference = await mudThemeProvider!.GetSystemDarkModeAsync();
+			debounceHideLoadingScreen = new Action(() => InvokeAsync(HideLoadingScreen)).Debounce(120);
+			debounceHideLoadingScreen.Invoke();
 		}
+	}
+
+	void HideLoadingScreen()
+	{
+		showLoadingScreen = false;
+		StateHasChanged();
+	}
+
+	void DrawerClose()
+	{
+		if (drawerOpen)
+		{
+			drawerOpen = false;
+		}
+	}
+
+	void DrawerToggle()
+	{
+		drawerOpen = !drawerOpen;
+	}
+
+	void DarkModeToggle()
+	{
+		isDarkMode = !isDarkMode;
 	}
 
 	void OnBreakpointChanged(Breakpoint breakpoint)
 	{
-		_showMenuButton = breakpoint == Breakpoint.Sm || breakpoint == Breakpoint.Xs;
-		_drawerClipMode = breakpoint == Breakpoint.Xs ? DrawerClipMode.Never : DrawerClipMode.Docked;
+		drawerClipMode = breakpoint == Breakpoint.Xs ? DrawerClipMode.Never : DrawerClipMode.Docked;
 		DrawerClose();
-		_breakpoint = breakpoint;
+		this.breakpoint = breakpoint;
 	}
-
-	string blazorIcon = @"
-<?xml version=""1.0"" encoding=""utf-8""?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg width=""24px"" height=""24px"" viewBox=""0 0 24 24"" role=""img"" xmlns=""http://www.w3.org/2000/svg"">
-	<path style=""fill:currentColor;"" d=""M23.834 8.101a13.912 13.912 0 0 1-13.643 11.72 10.105 10.105 0 0 1-1.994-.12 6.111 6.111 0 0 1-5.082-5.761 5.934 5.934 0 0 1 11.867-.084c.025.983-.401 1.846-1.277 1.871-.936 0-1.374-.668-1.374-1.567v-2.5a1.531 1.531 0 0 0-1.52-1.533H8.715a3.648 3.648 0 1 0 2.695 6.08l.073-.11.074.121a2.58 2.58 0 0 0 2.2 1.048 2.909 2.909 0 0 0 2.695-3.04 7.912 7.912 0 0 0-.217-1.933 7.404 7.404 0 0 0-14.64 1.603 7.497 7.497 0 0 0 7.308 7.405s.549.05 1.167.035a15.803 15.803 0 0 0 8.475-2.528c.036-.025.072.025.048.061a12.44 12.44 0 0 1-9.69 3.963 8.744 8.744 0 0 1-8.9-8.972 9.049 9.049 0 0 1 3.635-7.247 8.863 8.863 0 0 1 5.229-1.726h2.813a7.915 7.915 0 0 0 5.839-2.578.11.11 0 0 1 .059-.034.112.112 0 0 1 .12.053.113.113 0 0 1 .015.067 7.934 7.934 0 0 1-1.227 3.549.107.107 0 0 0-.014.06.11.11 0 0 0 .073.095.109.109 0 0 0 .062.004 8.505 8.505 0 0 0 5.913-4.876.155.155 0 0 1 .055-.053.15.15 0 0 1 .147 0 .153.153 0 0 1 .054.053A10.779 10.779 0 0 1 23.834 8.1zM8.895 11.628a2.188 2.188 0 1 0 2.188 2.188v-2.042a.158.158 0 0 0-.15-.15z""/>
-</svg>
-";
 
 }

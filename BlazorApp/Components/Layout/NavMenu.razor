@@ -30,8 +30,10 @@
 
 @code {
 
-	[Parameter]
-	public Color MenuColor { get; set; } = Color.Tertiary;
+	[CascadingParameter(Name = "*IsDarkMode*")]
+	bool IsDarkMode { get; set; }
+
+	Color MenuColor => IsDarkMode ? Color.Tertiary : Color.Info;
 
 	const string brackets =
 @"<svg width=""24px"" height=""24px"" viewBox=""1 1 21 21"" version=""1.1"" xmlns=""http://www.w3.org/2000/svg"" xmlns:xlink=""http://www.w3.org/1999/xlink"">

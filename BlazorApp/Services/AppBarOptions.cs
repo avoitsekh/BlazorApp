@@ -17,6 +17,19 @@ class AppBarOptions
 		}
 	}
 
+	public bool FabMenuOpened
+	{
+		get;
+		set
+		{
+			if (field != value)
+			{
+				field = value;
+				OnValueChanged();
+			}
+		}
+	} = false;
+
 	void OnValueChanged()
 	{
 		ValueChanged?.Invoke(this, EventArgs.Empty);

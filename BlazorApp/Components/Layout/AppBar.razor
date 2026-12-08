@@ -1,0 +1,99 @@
+﻿@inject AppBarOptions AppBarOptions
+
+<MudAppBar Dense Elevation="0">
+	@if (ShowMenuButton)
+	{
+		<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="OnMenuButtonClicked" Class="mr-2" />
+	}
+	<h2 class="appbar-title">@AppBarOptions.Title</h2>
+	<MudSpacer />
+	<MudIconButton Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="OnDarkLightModeButtonClicked" />
+	<MudFabMenu StartIcon="@Icons.Material.Outlined.Link" DropShadow="false" Direction="Direction.Bottom" DampenItemsBackgroundColor="false" Size="Size.Small" 
+		OpenOnMouseHover="false" OpenChanged="@(x => AppBarOptions.FabMenuOpened = x)" Open="AppBarOptions.FabMenuOpened" ButtonClass="fab-button-links">
+		<MudFabMenuItem EndIcon="@Icons.Custom.Brands.LinkedIn" Color="Color.Info" Href="https://www.linkedin.com/in/voitsekh" Target="_blank" Size="Size.Small" />
+		<MudFabMenuItem EndIcon="@Icons.Custom.Brands.GitHub" Color="Color.Success" Href="https://github.com/avoitsekh/BlazorApp" Target="_blank" Size="Size.Small" />
+		<MudFabMenuItem EndIcon="@Icons.Material.Outlined.Email" Color="Color.Warning" Href="mailto:voitsekh@hotmail.com" Size="Size.Small" />
+	</MudFabMenu>
+</MudAppBar>
+
+<style>
+	.fab-button-links {
+		background-color: transparent;
+		color: unset;
+	}
+
+		.fab-button-links:hover {
+			background-color: var(--mud-palette-action-default-hover);
+		}
+
+	.mud-fab-menu-item {
+		color: white;
+	}
+
+	.mud-appbar {
+		background: rgba(255, 255, 255, 0);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+	}
+
+	.appbar-title {
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		min-width: 40px;
+		overflow: hidden;
+	}
+</style>
+
+@code {
+
+	[CascadingParameter(Name = "*IsDarkMode*")]
+	bool IsDarkMode { get; set; }
+
+	[CascadingParameter]
+	Breakpoint Breakpoint { get; set; }
+
+	[Parameter, EditorRequired]
+	public EventCallback MenuButtonClicked { get; set; }
+
+	[Parameter, EditorRequired]
+	public EventCallback DarkLightModeButtonClicked { get; set; }
+
+	[Parameter, EditorRequired]
+	public bool IsDarkModeSystemPreference { get; set; }
+	
+	bool ShowMenuButton => Breakpoint == Breakpoint.Sm || Breakpoint == Breakpoint.Xs;
+
+	string DarkLightModeButtonIcon
+	{
+		get
+		{
+			if (IsDarkModeSystemPreference)
+			{
+				return IsDarkMode ? Icons.Material.Outlined.LightMode : Icons.Material.Filled.AutoMode;
+			}
+			else
+			{
+				return IsDarkMode ? Icons.Material.Filled.AutoMode : Icons.Material.Outlined.DarkMode;
+			}
+		}
+	}
+
+	protected override void OnAfterRender(bool firstRender)
+	{
+		if (firstRender)
+		{
+			AppBarOptions.ValueChanged += (o, e) => StateHasChanged();
+		}
+	}
+
+	void OnMenuButtonClicked()
+	{
+		MenuButtonClicked.InvokeAsync();
+	}
+
+	void OnDarkLightModeButtonClicked()
+	{
+		DarkLightModeButtonClicked.InvokeAsync();
+	}
+
+}

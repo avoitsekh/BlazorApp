@@ -35,7 +35,7 @@
 	</HeaderContent>
 	<MainContent>
 		<MudTable @ref="table" Items="Payments" Striped Dense Hover Bordered Outlined Elevation="0" CellClass="small-cell" Virtualize="@(!paymentsTableExpanded)" 
-			FixedHeader="@(!paymentsTableExpanded)" Height="@(!paymentsTableExpanded ? "54em" : null)" OverscanCount="32" ItemSize="30">
+			FixedHeader="@(!paymentsTableExpanded)" Height="@(!paymentsTableExpanded ? "48em" : null)" OverscanCount="32" ItemSize="30">
 			<HeaderContent>
 				<MudTh>@Constants.No</MudTh>
 				<MudTh>@Constants.PaymentDate</MudTh>
@@ -122,7 +122,7 @@
 			try
 			{
 				downloadAsExcelInProgress = true;
-				await Task.Delay(150);
+				await Task.Delay(60);
 
 				var bytes = ExportToExcel.GetByteArray(Payments);
 				await JS.DownloadFileAsync(Constants.AmortizationScheduleExcelFilename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);

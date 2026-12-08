@@ -89,8 +89,8 @@ public sealed class Payment
 
 		PaymentDue = CalculatePaymentDue();
 		InterestAmount = details.InterestAccrualMethod == InterestAccrualMethods.PerDay
-				? CalculateInterestAmountAccruingDaily()
-				: CalculateInterestAmount();
+			? CalculateInterestAmountAccruingDaily()
+			: CalculateInterestAmount();
 		PrincipalAmount = PaymentDue - InterestAmount;
 		ExtraAmount = countExtraPayments ? details.ExtraPayments.GetExtraPaymentAmounts(Number) : 0D;
 		RemainingBalance = PreviousRemainingBalance - PrincipalAmount - ExtraAmount;
@@ -254,8 +254,8 @@ public sealed class Payment
 			else
 			{
 				var calculateAgainstBalance = countExtraPayments && paymentListExcludingExtraPayments?.Count > 0
-						? paymentListExcludingExtraPayments[Number - 1].RemainingBalance
-						: previousPayment.RemainingBalance;
+					? paymentListExcludingExtraPayments[Number - 1].RemainingBalance
+					: previousPayment.RemainingBalance;
 				result = PMT(interestRateOnPaymentDate, details.PaymentCount - Number, calculateAgainstBalance);
 			}
 		}
@@ -268,7 +268,7 @@ public sealed class Payment
 		double rate = GetEffectiveAnnualRatePerPayment(contractRate);
 		var denominator = Math.Pow(1 + rate, paymentCount) - 1;
 
-		return Math.Round((rate + (rate / denominator)) * balance, 2);
+		return (rate + (rate / denominator)) * balance;
 	}
 
 	#endregion

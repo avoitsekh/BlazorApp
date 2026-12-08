@@ -8,7 +8,7 @@
 <PageTitle>About</PageTitle>
 
 <div class="center-content">
-	<MudStack Wrap="Wrap.Wrap" Class="pa-2" Style="max-width: 55em;">
+	<MudStack Wrap="Wrap.Wrap" Class="pa-2" Style="max-width: 55em; height: 100%;">
 
 		<MudText Typo="Typo.h4">@greetings</MudText>
 
@@ -39,15 +39,14 @@
 		</MudText>
 
 		<MudText>
-			Source code is available on GitHub and can be accessed via the links menu at the top.
+			Source code is available on GitHub and can be accessed via the links <MudLink OnClick="@(() => AppBar.FabMenuOpened = !AppBar.FabMenuOpened)">menu</MudLink> at the top.
 		</MudText>
 
-		<MudText>
-			SVG backgrounds are taken from <MudLink Href="https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns" Target="_blank">here</MudLink>.
-		</MudText>
+		<MudSpacer />
 
-		<MudText Style="border-top: 0.09em solid var(--mud-palette-text-primary); padding-top: 0.7em; margin-top: 1em;">
-			Copyright &copy; 2026 Alexandre Voitsekh
+		<MudText Style="border-top: 0.09em solid var(--mud-palette-text-primary); padding-top: 0.7em; margin-bottom: .5em;">
+			Copyright &copy; 2026 Alexandre Voitsekh<br />
+			SVG animations and backgrounds are taken from <MudLink Href="https://www.svgbackgrounds.com" Target="_blank">here</MudLink>.
 		</MudText>
 
 	</MudStack>
