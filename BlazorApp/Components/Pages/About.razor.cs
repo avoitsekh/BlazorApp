@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Components;
+
 namespace BlazorApp.Components.Pages;
 
 public partial class About
 {
+	[CascadingParameter(Name = "*IsDarkMode*")]
+	bool IsDarkMode { get; set; }
+
 	string greetings = "Hello...";
 
 	protected override async Task OnAfterRenderAsync(bool firstRender)

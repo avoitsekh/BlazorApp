@@ -1,6 +1,6 @@
 ﻿@inject IJSRuntime JSR
 
-<div class="checkered" style="@divStyle">
+<div class="@(Styling.TransparentBackground ? "checkered" : string.Empty)" style="@divStyle">
 	@if (DrawPng)
 	{
 		<img id="qrcode" height="@Constants.PreviewImageSize" width="@Constants.PreviewImageSize" />

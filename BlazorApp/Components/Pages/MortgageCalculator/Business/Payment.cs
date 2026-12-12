@@ -1,6 +1,5 @@
 ﻿
 using static BlazorApp.Components.Pages.MortgageCalculator.MortgageDetails;
-using static MudBlazor.CategoryTypes;
 
 namespace BlazorApp.Components.Pages.MortgageCalculator;
 

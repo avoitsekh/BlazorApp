@@ -4,7 +4,7 @@ namespace BlazorApp.Components.Pages.GuidGenerator;
 
 public class GuidFactory
 {
-	public int GuidsToGenerate { get; set; } = 100;
+	public int GuidsToGenerate { get; set; } = 50;
 	
 	readonly GuidFormat format;
 
@@ -13,13 +13,13 @@ public class GuidFactory
 		this.format = format;
 	}
 
-	public IEnumerable<string> Generate()
+	public LinkedList<string> Generate()
 	{
-		var result = new List<string>(GuidsToGenerate);
+		var result = new LinkedList<string>();
 
 		for (int i = 0; i < GuidsToGenerate; i++)
 		{
-			result.Add(CreateGuidFormatted());
+			result.AddLast(CreateGuidFormatted());
 		}
 
 		return result;
