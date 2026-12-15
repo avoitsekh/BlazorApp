@@ -5,12 +5,10 @@
 
 @inject ISnackbar Snackbar
 @inject JSExtensionsService JS
-@inject AppBarOptions AppBar
 
 
-<PageTitle>QR Code Generator</PageTitle>
+<TitleProvider Title="QR Code Generator" />
 
-@* <MudContainer MaxWidth="MaxWidth.Medium" Gutters="false"> *@
 <MudContainer Gutters="false" Style="max-width: 80em">
 
 	<MudGrid Spacing="4">
@@ -230,7 +228,6 @@
 	{
 		if (firstRender)
 		{
-			AppBar.Title = "QR Code Generator";
 			styling.Preset = presets.First().Key;
 		}
 	}

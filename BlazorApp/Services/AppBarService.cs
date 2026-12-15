@@ -1,6 +1,6 @@
 ﻿namespace BlazorApp.Services;
 
-class AppBarOptions
+class AppBarService
 {
 	public event EventHandler? ValueChanged;
 

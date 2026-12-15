@@ -1,0 +1,36 @@
+﻿<style>
+	@((MarkupString)elementStyle)
+</style>
+
+@code {
+
+	public const string ApplyToElementId = "layout";
+
+	[Parameter]
+	public string? Style { get; set; }
+
+	[Parameter]
+	public string? InlineSvg { get; set; }
+
+
+	string elementStyle
+	{
+		get
+		{
+			var svg = string.Empty;
+			if (InlineSvg != null)
+			{
+				svg = $@"background-image: url(""data:image/svg+xml, {Uri.EscapeDataString(InlineSvg.ReplaceLineEndings(string.Empty))}"")";
+			}
+			var result = 
+$@"#{ApplyToElementId} {{
+	background-attachment: fixed;
+	background-size: cover;
+	{Style};
+	{svg};
+}};";
+			return result;
+		}
+	}
+
+}

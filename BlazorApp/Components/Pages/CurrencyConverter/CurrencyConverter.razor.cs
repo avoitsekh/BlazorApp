@@ -10,9 +10,6 @@ namespace BlazorApp.Components.Pages.CurrencyConverter;
 public partial class CurrencyConverter
 {
 	[Inject]
-	AppBarOptions AppBar { get; set; } = default!;
-
-	[Inject]
 	CurrencyConverterDataService DataService { get; set; } = default!;
 
 	[Inject]
@@ -59,8 +56,6 @@ public partial class CurrencyConverter
 	{
 		if (firstRender)
 		{
-			AppBar.Title = "Currency Converter";
-
 			var uriQueryString = new Dictionary<string, object?>
 			{
 				{ "from", "CAD" },

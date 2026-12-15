@@ -2,23 +2,23 @@
 
 @inject ISnackbar Snackbar
 @inject JSExtensionsService JS
-@inject AppBarOptions AppBar
 
-<PageTitle>GUID Generator</PageTitle>
+<TitleProvider Title="GUID Generator" />
+<BackgroundImageProvider InlineSvg="@(IsDarkMode ? SvgBackgrounds.BlurryGradientDark : SvgBackgrounds.BlurryGradientLight)" />
 
 <div class="center-content">
-	<MudStack Style="gap: 2.4em">
+	<MudStack Style="gap: 2.4em; min-width: 200px;">
 
-		<MudText Class="pb-4" Style="font-size:1.6em">Generate <MudLink Href="https://en.wikipedia.org/wiki/Universally_unique_identifier" Target="_blank">Globally Unique IDentifiers (GUIDs)</MudLink> with user specified parameters.</MudText>
+		<MudText Class="pb-4" Style="font-size:1.4em">Generate <MudLink Href="https://en.wikipedia.org/wiki/Universally_unique_identifier" Target="_blank">Globally Unique IDentifiers (GUIDs)</MudLink> with user specified parameters.</MudText>
 
 		<div>
 			<MudText>Number of GUIDs to generate:</MudText>
-			<MudSlider T="int" @bind-Value="factory.GuidsToGenerate" Variant="Variant.Filled" Min="1" Max="MaxGuids">@factory.GuidsToGenerate</MudSlider>
+			<MudSlider T="int" @bind-Value="factory.GuidsToGenerate" Class="px-4" Variant="Variant.Filled" Min="1" Max="MaxGuids">@factory.GuidsToGenerate</MudSlider>
 		</div>
 
 		<div>
 			<MudText>Format:</MudText>
-			<MudStack Row Wrap="Wrap.Wrap">
+			<MudStack Row Wrap="Wrap.Wrap" Class="px-1">
 				<MudSwitch T="bool" @bind-Value="format.Hyphens" Color="Color.Primary" Disabled="format.Base64">Hyphens</MudSwitch>
 				<MudSwitch T="bool" @bind-Value="format.CurlyBraces" Color="Color.Primary" Disabled="format.Base64">Curly Braces</MudSwitch>
 				<MudSwitch T="bool" @bind-Value="format.Uppercase" Color="Color.Primary" Disabled="format.Base64">Uppercase</MudSwitch>
@@ -30,7 +30,7 @@
 
 		<div>
 			<MudText>Encoding:</MudText>
-			<MudStack Row>
+			<MudStack Row Wrap="Wrap.Wrap" Class="px-1">
 				<MudSwitch T="bool" @bind-Value="format.Base64" Color="Color.Primary">Base64</MudSwitch>
 				<MudSwitch T="bool" @bind-Value="format.UrlEncode" Color="Color.Primary" Disabled="!format.Base64">URL Encode</MudSwitch>
 			</MudStack>
@@ -52,7 +52,7 @@
 				<MudStack Spacing="1">
 					@foreach (var guid in GeneratedGuidList)
 					{
-						<MudText Inline Class="guid-font cursor-pointer" onclick="@(() => CopyGuidToClipboardAndRemoveFromListButtonClick(guid))">@guid</MudText>
+						<MudText Truncate Inline Class="guid-font cursor-pointer" onclick="@(() => CopyGuidToClipboardAndRemoveFromListButtonClick(guid))">@guid</MudText>
 					}
 				</MudStack>
 			</MudPaper>
@@ -81,58 +81,4 @@
 		color: var(--mud-palette-secondary);
 	}
 
-	#layout {
-		background-size: cover;
-		background-attachment: fixed;
-	}
-
 </style>
-
-@if (!IsDarkMode)
-{
-	<style>
-		#layout {
-			background-image: url("data:image/svg+xml,%3Csvg id='visual' viewBox='0 0 960 540' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' version='1.1'%3E \
-				%3Cdefs%3E \
-				%3Cfilter id='blur1' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E \
-				%3CfeFlood flood-opacity='0' result='BackgroundImageFix'/%3E \
-				%3CfeBlend mode='normal' in='SourceGraphic' in2='BackgroundImageFix' result='shape'/%3E \
-				%3CfeGaussianBlur stdDeviation='163' result='effect1_foregroundBlur'/%3E \
-				%3C/filter%3E \
-				%3C/defs%3E \
-				%3Cg filter='url(%23blur1)' fill='dimgray'%3E \
-				%3Ccircle cx='167' cy='135' fill-opacity='0' r='363'/%3E \
-				%3Ccircle cx='954' cy='488' fill-opacity='.1' r='363'/%3E \
-				%3Ccircle cx='695' cy='230' fill-opacity='0' r='363'/%3E \
-				%3Ccircle cx='393' cy='447' fill-opacity='0' r='363'/%3E \
-				%3Ccircle cx='146' cy='329' fill-opacity='.1' r='363'/%3E \
-				%3Ccircle cx='557' cy='81' fill-opacity='0' r='363'/%3E \
-				%3C/g%3E \
-				%3C/svg%3E");
-		}
-	</style>
-}
-else
-{
-	<style>
-		#layout {
-			background-image: url("data:image/svg+xml,%3Csvg id='visual' viewBox='0 0 960 540' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' version='1.1'%3E \
-				%3Cdefs%3E \
-				%3Cfilter id='blur1' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E \
-				%3CfeFlood flood-opacity='0' result='BackgroundImageFix'/%3E \
-				%3CfeBlend mode='normal' in='SourceGraphic' in2='BackgroundImageFix' result='shape'/%3E \
-				%3CfeGaussianBlur stdDeviation='163' result='effect1_foregroundBlur'/%3E \
-				%3C/filter%3E \
-				%3C/defs%3E \
-				%3Cg filter='url(%23blur1)' fill='dimgray'%3E \
-				%3Ccircle cx='167' cy='135' fill-opacity='.1' r='363'/%3E \
-				%3Ccircle cx='954' cy='488' fill-opacity='0' r='363'/%3E \
-				%3Ccircle cx='695' cy='230' fill-opacity='.1' r='363'/%3E \
-				%3Ccircle cx='393' cy='447' fill-opacity='.1' r='363'/%3E \
-				%3Ccircle cx='146' cy='329' fill-opacity='0' r='363'/%3E \
-				%3Ccircle cx='557' cy='81' fill-opacity='.1' r='363'/%3E \
-				%3C/g%3E \
-				%3C/svg%3E");
-		}
-	</style>
-}

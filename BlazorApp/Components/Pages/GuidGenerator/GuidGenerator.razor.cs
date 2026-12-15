@@ -17,14 +17,6 @@ public partial class GuidGenerator
 
 	public bool GuidsGenerated => GeneratedGuidList?.Count > 0;
 
-	protected override void OnAfterRender(bool firstRender)
-	{
-		if (firstRender)
-		{
-			AppBar.Title = "GUID Generator";
-		}
-	}
-
 	public GuidGenerator()
 	{
 		format = new GuidFormat();
@@ -40,16 +32,30 @@ public partial class GuidGenerator
 	{
 		if (GuidsGenerated)
 		{
-			await JS.CopyToClipboardAsync(string.Join(Environment.NewLine, GeneratedGuidList));
-			Snackbar?.Add("Copied all GUIDs to clipboard", Severity.Info);
+			try
+			{
+				await JS.CopyToClipboardAsync(string.Join(Environment.NewLine, GeneratedGuidList));
+				Snackbar?.Add("Copied all GUIDs to clipboard", Severity.Info);
+			}
+			catch (Exception ex)
+			{
+				Snackbar?.Add($"Copy to clipboard failed. Error: {ex.GetBaseException().Message}", Severity.Error);
+			}
 		}
 	}
 
 	async Task CopyGuidToClipboardAndRemoveFromListButtonClick(string guid)
 	{
-		await JS.CopyToClipboardAsync(guid);
-		Snackbar?.Add("Copied GUID to clipboard and removed from list", Severity.Info);
-		GeneratedGuidList?.Remove(guid);
-		StateHasChanged();
+		try
+		{
+			await JS.CopyToClipboardAsync(guid);
+			Snackbar?.Add("Copied GUID to clipboard and removed from list", Severity.Info);
+			GeneratedGuidList?.Remove(guid);
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			Snackbar?.Add($"Copy to clipboard failed. Error: {ex.GetBaseException().Message}", Severity.Error);
+		}
 	}
 }

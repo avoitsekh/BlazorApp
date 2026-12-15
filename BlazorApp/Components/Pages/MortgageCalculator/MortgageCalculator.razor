@@ -1,27 +1,21 @@
 ﻿@page "/mortgage"
 
-@inject AppBarOptions AppBar
+<TitleProvider Title="Mortgage Calculator" />
 
 
-<PageTitle>Mortgage Calculator</PageTitle>
-
-<MudContainer Gutters="false" Class="d-flex justify-center mud-width-full">
+<div class="center-content">
 	<MudStack Spacing="3" Style="width: 96em; max-width: 96em;">
 		<MudGrid Spacing="3">
 			<MudItem xs="12" md="4">
-				<!-- Mortgage Details Panel -->
 				<MortgageDetailsPanel OnCalculated="OnCalculated" />
 			</MudItem>
 			<MudItem xs="12" md="8">
-				<!-- Summary/Statistics Panel -->
 				<SummaryPanel Payments="payments" />
 			</MudItem>
 		</MudGrid>
-		<!-- Amortization Schedule Panel -->
 		<AmortizationSchedulePanel Payments="payments" />
 	</MudStack>
-</MudContainer>
-
+</div>
 
 <style>
 
@@ -35,21 +29,19 @@
 		padding-left: 26px;
 	}
 
+	.center-content {
+		display: flex;
+		justify-content: center;			/* horizontally center */
+		align-items: start;
+		min-height: calc(100dvh - 70px);	/* full viewport height minus appbar */
+	}
+
 </style>
-	
 
 
 @code {
 
 	PaymentCollection? payments;
-
-	protected override async Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			AppBar.Title = "Mortgage Calculator";
-		}
-	}
 
 	void OnCalculated(PaymentCollection args)
 	{

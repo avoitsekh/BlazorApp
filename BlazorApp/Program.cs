@@ -17,7 +17,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddHttpClient<CurrencyConverterDataService>();
 builder.Services.AddScoped<CurrencyConverterState>();
-builder.Services.AddScoped<AppBarOptions>();
+builder.Services.AddScoped<AppBarService>();
 builder.Services.AddScoped<JSExtensionsService>();
 
 builder.Services.AddScoped<ISnackbar, SnackbarService>();

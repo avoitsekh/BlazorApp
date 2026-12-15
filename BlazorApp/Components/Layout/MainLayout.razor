@@ -1,4 +1,6 @@
-﻿@inherits LayoutComponentBase
+﻿@inject ISnackbar Snackbar
+
+@inherits LayoutComponentBase
 
 <MudThemeProvider @ref="mudThemeProvider" Theme="@theme" IsDarkMode="isDarkMode" />
 <MudPopoverProvider />
@@ -13,7 +15,7 @@
 }
 else
 {
-	<MudLayout id="layout">
+	<MudLayout id="@BackgroundImageProvider.ApplyToElementId">
 		<CascadingValue Value="@isDarkMode" Name="*IsDarkMode*">
 			<CascadingValue Value="@breakpoint">
 				<AppBar MenuButtonClicked="DrawerToggle" DarkLightModeButtonClicked="DarkModeToggle" IsDarkModeSystemPreference="isDarkModeSystemPreference" />
@@ -39,7 +41,7 @@ else
 		padding: .8em 1.5em .8em 1.5em;
 	}
 
-	#layout {
+	#nav-drawer {
 		--mud-drawer-width-mini-left: 5.2em;
 	}
 </style>
@@ -155,9 +157,13 @@ else
 
 	void OnBreakpointChanged(Breakpoint breakpoint)
 	{
-		drawerClipMode = breakpoint == Breakpoint.Xs ? DrawerClipMode.Never : DrawerClipMode.Docked;
-		DrawerClose();
 		this.breakpoint = breakpoint;
+		var isXs = breakpoint == Breakpoint.Xs;
+
+		drawerClipMode = isXs ? DrawerClipMode.Never : DrawerClipMode.Docked;
+		DrawerClose();
+
+		Snackbar.Configuration.PositionClass = isXs ? Defaults.Classes.Position.BottomCenter : Defaults.Classes.Position.BottomLeft;
 	}
 
 }

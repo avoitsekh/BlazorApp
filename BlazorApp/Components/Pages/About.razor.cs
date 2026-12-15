@@ -1,3 +1,4 @@
+using BlazorApp.Components.Shared;
 using Microsoft.AspNetCore.Components;
 
 namespace BlazorApp.Components.Pages;
@@ -6,6 +7,10 @@ public partial class About
 {
 	[CascadingParameter(Name = "*IsDarkMode*")]
 	bool IsDarkMode { get; set; }
+
+	string Background => IsDarkMode ? SvgBackgrounds.LiquidCheeseDark : SvgBackgrounds.LiquidCheeseLight;
+
+	string BackgroundStyle => IsDarkMode ? SvgBackgrounds.LiquidCheeseDarkStyle : SvgBackgrounds.LiquidCheeseLightStyle;
 
 	string greetings = "Hello...";
 
@@ -21,7 +26,6 @@ public partial class About
 				greetings = "Hello..." + (timeOfDay != "night" ? $" and good {timeOfDay}!" : string.Empty);
 				StateHasChanged();
 			}
-			AppBar.Title = "About";
 		}
 	}
 

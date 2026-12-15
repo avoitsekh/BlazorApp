@@ -1,0 +1,23 @@
+﻿@inject AppBarService AppBar
+
+@if (HasTitle)
+{
+	<PageTitle>@Title</PageTitle>
+}
+
+@code {
+
+	[Parameter, EditorRequired]
+	public string? Title { get; set; }
+
+	bool HasTitle => Title != null;
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && HasTitle)
+		{
+			AppBar.Title = Title;
+		}
+	}
+
+}
