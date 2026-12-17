@@ -187,12 +187,70 @@ public static class SvgBackgrounds
 </g>
 </svg>
 ";
+//	public const string SunTornado =
+//@"
+//<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1500'>
+//<defs>
+//<radialGradient id='a' gradientUnits='objectBoundingBox'>
+//<stop offset='0' stop-color='dimgray' stop-opacity='.005'/>
+//<stop offset='1' stop-color='dimgray' stop-opacity='.03'/>
+//</radialGradient>
+//<linearGradient id='b' gradientUnits='userSpaceOnUse' x1='0' y1='750' x2='1550' y2='750'>
+//<stop offset='0' stop-color='dimgray' stop-opacity='0'/>
+//<stop offset='1' stop-color='dimgray' stop-opacity='.05'/>
+//</linearGradient>
+//<path id='s' fill='url(#b)' d='M1549.2 51.6c-5.4 99.1-20.2 197.6-44.2 293.6c-24.1 96-57.4 189.4-99.3 278.6c-41.9 89.2-92.4 174.1-150.3 253.3c-58 79.2-123.4 152.6-195.1 219c-71.7 66.4-149.6 125.8-232.2 177.2c-82.7 51.4-170.1 94.7-260.7 129.1c-90.6 34.4-184.4 60-279.5 76.3C192.6 1495 96.1 1502 0 1500c96.1-2.1 191.8-13.3 285.4-33.6c93.6-20.2 185-49.5 272.5-87.2c87.6-37.7 171.3-83.8 249.6-137.3c78.4-53.5 151.5-114.5 217.9-181.7c66.5-67.2 126.4-140.7 178.6-218.9c52.3-78.3 96.9-161.4 133-247.9c36.1-86.5 63.8-176.2 82.6-267.6c18.8-91.4 28.6-184.4 29.6-277.4c0.3-27.6 23.2-48.7 50.8-48.4s49.5 21.8 49.2 49.5c0 0.7 0 1.3-0.1 2L1549.2 51.6z'/>
+//<g id='g'>
+//<use href='#s' transform='scale(0.12) rotate(60)'/>
+//<use href='#s' transform='scale(0.2) rotate(10)'/>
+//<use href='#s' transform='scale(0.25) rotate(40)'/>
+//<use href='#s' transform='scale(0.3) rotate(-20)'/>
+//<use href='#s' transform='scale(0.4) rotate(-30)'/>
+//<use href='#s' transform='scale(0.5) rotate(20)'/>
+//<use href='#s' transform='scale(0.6) rotate(60)'/>
+//<use href='#s' transform='scale(0.7) rotate(10)'/>
+//<use href='#s' transform='scale(0.835) rotate(-40)'/>
+//<use href='#s' transform='scale(0.9) rotate(40)'/>
+//<use href='#s' transform='scale(1.05) rotate(25)'/>
+//<use href='#s' transform='scale(1.2) rotate(8)'/>
+//<use href='#s' transform='scale(1.333) rotate(-60)'/>
+//<use href='#s' transform='scale(1.45) rotate(-30)'/>
+//<use href='#s' transform='scale(1.6) rotate(10)'/>
+//</g>
+//</defs>
+//<g transform=''>
+//<g transform=''>
+//<circle fill='url(#a)' r='3000'/>
+//<g opacity='0.5'>
+//<circle fill='url(#a)' r='2000'/>
+//<circle fill='url(#a)' r='1800'/>
+//<circle fill='url(#a)' r='1700'/>
+//<circle fill='url(#a)' r='1651'/>
+//<circle fill='url(#a)' r='1450'/>
+//<circle fill='url(#a)' r='1250'/>
+//<circle fill='url(#a)' r='1175'/>
+//<circle fill='url(#a)' r='900'/>
+//<circle fill='url(#a)' r='750'/>
+//<circle fill='url(#a)' r='500'/>
+//<circle fill='url(#a)' r='380'/>
+//<circle fill='url(#a)' r='250'/>
+//</g>
+//<g transform=''>
+//<use href='#g' transform='rotate(10)'/>
+//<use href='#g' transform='rotate(120)'/>
+//<use href='#g' transform='rotate(240)'/>
+//</g>
+//<circle fill-opacity='0' fill='url(#a)' r='3000'/>
+//</g>
+//</g>
+//</svg>
+//";
 
 	#endregion
 
-	#region Blurry Gradient
+	#region Fuzzy Gradient
 
-	public const string BlurryGradientLight =
+	public const string FuzzyGradientLight =
 @"
 <svg id='visual' viewBox='0 0 960 540' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' version='1.1'>
 <defs>
@@ -213,7 +271,7 @@ public static class SvgBackgrounds
 </svg>
 ";
 
-	public const string BlurryGradientDark =
+	public const string FuzzyGradientDark =
 @"
 <svg viewBox='0 0 960 540' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' version='1.1'>
 <defs>
@@ -236,17 +294,36 @@ public static class SvgBackgrounds
 
 	#endregion
 
-	#region Waves
+	#region Radial Gradient
 
-	public const string Waves =
+	public const string RadialGradientLightStyle = "background-color: white;";
+	public const string RadialGradientLight =
 @"
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='100%' height='100%' viewBox='0 0 900 500' version='1.1'>
-<g fill='dimgray'>
-<path fill-opacity='.05' d='M0 428L16.7 435C33.3 442 66.7 456 100 449C133.3 442 166.7 414 200 400.8C233.3 387.7 266.7 389.3 300 407.7C333.3 426 366.7 461 400 475.3C433.3 489.7 466.7 483.3 500 472.5C533.3 461.7 566.7 446.3 600 450.3C633.3 454.3 666.7 477.7 700 476.2C733.3 474.7 766.7 448.3 800 444.2C833.3 440 866.7 458 883.3 467L900 476L900 601L883.3 601C866.7 601 833.3 601 800 601C766.7 601 733.3 601 700 601C666.7 601 633.3 601 600 601C566.7 601 533.3 601 500 601C466.7 601 433.3 601 400 601C366.7 601 333.3 601 300 601C266.7 601 233.3 601 200 601C166.7 601 133.3 601 100 601C66.7 601 33.3 601 16.7 601L0 601Z' />
-<path fill-opacity='.1' d='M0 546L16.7 537C33.3 528 66.7 510 100 500.3C133.3 490.7 166.7 489.3 200 495.5C233.3 501.7 266.7 515.3 300 522.8C333.3 530.3 366.7 531.7 400 532C433.3 532.3 466.7 531.7 500 522.8C533.3 514 566.7 497 600 493.3C633.3 489.7 666.7 499.3 700 512.2C733.3 525 766.7 541 800 543.3C833.3 545.7 866.7 534.3 883.3 528.7L900 523L900 601L883.3 601C866.7 601 833.3 601 800 601C766.7 601 733.3 601 700 601C666.7 601 633.3 601 600 601C566.7 601 533.3 601 500 601C466.7 601 433.3 601 400 601C366.7 601 333.3 601 300 601C266.7 601 233.3 601 200 601C166.7 601 133.3 601 100 601C66.7 601 33.3 601 16.7 601L0 601Z' />
-</g>
+<svg xmlns='http://www.w3.org/2000/svg' version='1.1' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='none' viewBox='0 0 1440 560'>
+<rect width='1440' height='560' x='0' y='0' fill='url(#a)' />
+<defs>
+<radialGradient cx='40%' cy='100%' r='915' gradientUnits='userSpaceOnUse' id='a'>
+<stop stop-color='dimgray' stop-opacity='0.3' offset='0' />
+<stop stop-color='dimgray' stop-opacity='0.06' offset='0.6' />
+<stop stop-color='dimgray' stop-opacity='0' offset='1' />
+</radialGradient>
+</defs>
 </svg>
+";
 
+	public const string RadialGradientDarkStyle = "background-color: unset;";
+	public const string RadialGradientDark =
+@"
+<svg xmlns='http://www.w3.org/2000/svg' version='1.1' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='none' viewBox='0 0 1440 560'>
+<rect width='1440' height='560' x='0' y='0' fill='url(#a)' />
+<defs>
+<radialGradient cx='40%' cy='0%' r='915' gradientUnits='userSpaceOnUse' id='a'>
+<stop stop-color='dimgray' stop-opacity='0.4' offset='0' />
+<stop stop-color='dimgray' stop-opacity='0.07' offset='0.6' />
+<stop stop-color='dimgray' stop-opacity='0' offset='1' />
+</radialGradient>
+</defs>
+</svg>
 ";
 
 	#endregion

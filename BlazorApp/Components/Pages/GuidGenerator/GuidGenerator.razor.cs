@@ -1,3 +1,4 @@
+using BlazorApp.Components.Shared;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -17,6 +18,9 @@ public partial class GuidGenerator
 
 	public bool GuidsGenerated => GeneratedGuidList?.Count > 0;
 
+	string Background => IsDarkMode ? SvgBackgrounds.RadialGradientDark : SvgBackgrounds.RadialGradientLight;
+	string BackgroundStyle => IsDarkMode ? SvgBackgrounds.RadialGradientDarkStyle : SvgBackgrounds.RadialGradientLightStyle;
+
 	public GuidGenerator()
 	{
 		format = new GuidFormat();
@@ -35,7 +39,7 @@ public partial class GuidGenerator
 			try
 			{
 				await JS.CopyToClipboardAsync(string.Join(Environment.NewLine, GeneratedGuidList));
-				Snackbar?.Add("Copied all GUIDs to clipboard", Severity.Info);
+				Snackbar?.Add("All GUIDs copied to clipboard", Severity.Info);
 			}
 			catch (Exception ex)
 			{
@@ -49,7 +53,7 @@ public partial class GuidGenerator
 		try
 		{
 			await JS.CopyToClipboardAsync(guid);
-			Snackbar?.Add("Copied GUID to clipboard and removed from list", Severity.Info);
+			Snackbar?.Add("GUID copied to clipboard and removed from list", Severity.Info);
 			GeneratedGuidList?.Remove(guid);
 			StateHasChanged();
 		}

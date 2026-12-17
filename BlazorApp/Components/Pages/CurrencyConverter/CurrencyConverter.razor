@@ -40,8 +40,14 @@
 						</MudAutocomplete>
 					</MudItem>
 					<MudItem xs="12" sm="6">
-						<MudDatePicker Label="Exchange Rate Date" Editable="true" @bind-Date="State.ExchangeRateDate" For="(() => State.ExchangeRateDate)" ShowToolbar="false"
-							DateFormat="yyyy-MM-dd" Placeholder="Date in format yyyy-mm-dd" Variant="Variant.Text" Disabled="State.AreCurrenciesEqual" MaxDate="@DateTime.UtcNow" AdornmentColor="Color.Primary" />
+						<MudDatePicker Label="Exchange Rate Date" Editable="true" @bind-Date="State.ExchangeRateDate" For="(() => State.ExchangeRateDate)" ShowToolbar="false" AutoClose
+							DateFormat="yyyy-MM-dd" Placeholder="Date in format yyyy-mm-dd" Variant="Variant.Text" Disabled="State.AreCurrenciesEqual" MaxDate="@DateTime.UtcNow" AdornmentColor="Color.Primary">
+							@*
+ 							<PickerActions Context="ctx">
+								<MudButton Class="mr-auto align-self-center" OnClick="@(() => { ((MudDatePicker)ctx).GoToDate(DateTime.Today, true); ctx.CloseAsync(true); })">TODAY</MudButton>
+							</PickerActions>
+							*@
+						</MudDatePicker>
 					</MudItem>
 					<MudItem xs="12" sm="6">
 						<MudNumericField T="decimal?" HideSpinButtons="true" @bind-Value="State.FromAmount" @oninput="OnFromAmountInput" For="(() => State.FromAmount)" AdornmentText="@FromAmountAdornmentText" Adornment="Adornment.End" AdornmentColor="Color.Primary"

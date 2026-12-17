@@ -1,4 +1,6 @@
-﻿<style>
+﻿@using System.Text
+
+<style>
 	@((MarkupString)elementStyle)
 </style>
 
@@ -17,20 +19,34 @@
 	{
 		get
 		{
-			var svg = string.Empty;
+			string? cssSvg = null;
 			if (InlineSvg != null)
 			{
-				svg = $@"background-image: url(""data:image/svg+xml, {Uri.EscapeDataString(InlineSvg.ReplaceLineEndings(string.Empty))}"")";
+				cssSvg = $@"background-image: url(""data:image/svg+xml, {EscapeChars(InlineSvg)}"")";
 			}
+
 			var result = 
 $@"#{ApplyToElementId} {{
 	background-attachment: fixed;
 	background-size: cover;
 	{Style};
-	{svg};
+	{cssSvg};
 }};";
 			return result;
 		}
+	}
+
+	string EscapeChars(string svg)
+	{
+		return new StringBuilder(svg)
+			.Replace("\r", null)
+			.Replace("\n", null)
+			.Replace("<", "%3C")
+			.Replace(">", "%3E")
+			.Replace("'", "%27")
+			.Replace("\"", "%22")
+			.Replace("#", "%23")
+			.ToString();
 	}
 
 }
