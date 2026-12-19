@@ -11,7 +11,7 @@
 
 @if (showLoadingScreen)
 {
-	<LoadingScreen />
+	<LoadingScreen PaletteLight="lightPalette" PaletteDark="darkPalette" />
 }
 else
 {
@@ -61,7 +61,7 @@ else
 	DrawerClipMode drawerClipMode = DrawerClipMode.Never;
 	Breakpoint breakpoint = Breakpoint.Lg;
 
-	readonly PaletteLight _lightPalette = new()
+	readonly PaletteLight lightPalette = new()
 	{
 		Background = "#fafafa",
 		Black = "#110e2d",
@@ -73,7 +73,7 @@ else
 		ActionDefault = "#424242",
 	};
 
-	readonly PaletteDark _darkPalette = new()
+	readonly PaletteDark darkPalette = new()
 	{
 		Primary = "#7e6fff",
 		Surface = "#1e1e2d",
@@ -110,8 +110,8 @@ else
 	{
 		theme = new()
 		{
-			PaletteLight = _lightPalette,
-			PaletteDark = _darkPalette,
+			PaletteLight = lightPalette,
+			PaletteDark = darkPalette,
 			LayoutProperties = new LayoutProperties(),
 			ZIndex = new ZIndex()
 			{

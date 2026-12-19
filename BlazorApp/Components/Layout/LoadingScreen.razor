@@ -18,14 +18,24 @@
 
 <style>
 	.loading {
-		background: #fafafa;		/* mud theme background */
-		color: #424242;			/* mud theme text primary */
+		background: @PaletteLight.Surface;
+		color: @PaletteLight.TextPrimary;
 	}
 
 	@@media (prefers-color-scheme: dark) {
 		.loading.adaptive {
-			background: #1a1a27;	/* mud theme background */
-			color: #b2b0bf;		/* mud theme text primary */
+			background: @PaletteDark.Surface;
+			color: @PaletteDark.TextPrimary;
 		}
 	}
 </style>
+
+@code {
+	
+	[Parameter, EditorRequired]
+	public PaletteLight PaletteLight { get; set; }
+	
+	[Parameter, EditorRequired]
+	public PaletteDark PaletteDark { get; set; }
+
+}

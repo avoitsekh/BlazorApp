@@ -1,19 +1,22 @@
-﻿@if (Message.IsNotification)
+﻿@using Microsoft.AspNetCore.Components.Rendering
+
+@if (Message.IsNotification)
 {
 	<MudText Typo="Typo.body2" Align="Align.Center">@Message.Body</MudText>
 }
 else
 {
-	<MudStack Spacing="0">
+	<MudStack Wrap="Wrap.NoWrap" Spacing="0">
 		@if (ShowUsername)
 		{
-			<MudText Typo="Typo.body2" Class="@HelperTextClasses"><strong>@Username</strong></MudText>
+			<MudText Typo="Typo.body2" Align="Message.IsMine ? Align.End : Align.Start" Class="mx-2"><strong>@Username</strong></MudText>
 		}
-		<MudStack Row Wrap="Wrap.NoWrap" Spacing="0" Class="@BubbleJustifyClasses" AlignItems="AlignItems.Center">
+		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" Reverse="Message.IsMine ? false : true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
+			<div style="margin-inline-start: 8%" />
+			<MudText Typo="Typo.body2" Class="bubble-time">@Time</MudText>
 			<div class="@BubbleStyleClasses">
-				<MudText Typo="Typo.body1">@Message.Body</MudText>
+				@UrlParsedMessage
 			</div>
-			<MudText Typo="Typo.body2" Class="@HelperTextClasses">@MessageReceiveTimeFormatted</MudText>
 		</MudStack>
 	</MudStack>
 }
@@ -22,13 +25,13 @@ else
 @code {
 
 	[Parameter, EditorRequired]
-	public Message Message { get; set; }
+	public Message? Message { get; set; }
 
 	[Parameter]
-	public Message? PreviousMessage { get; set; }
+	public bool ShowUsername { get; set; } = false;
 
 	[Parameter]
-	public Message? NextMessage { get; set; }
+	public bool ShowTail { get; set; } = false;
 
 	[Parameter]
 	public bool Animate { get; set; } = false;
@@ -36,52 +39,74 @@ else
 
 	string Username => Message.IsMine ? "You" : Message.Owner ?? "(unknown)";
 
-	bool ShowUsername => PreviousMessage == null || Message.Owner != PreviousMessage.Owner;
+	string Time => string.Format("{0:HH:mm}", Message.ReceiveTime);
 
-	bool ShowBubbleTail => NextMessage == null || Message.Owner != NextMessage.Owner;
+	static MarkupString Whitespace = new(" ");
 
-	string MessageReceiveTimeFormatted => string.Format("{0:HH:mm}", Message.ReceiveTime);
-
-	bool ShouldAnimate => Animate && NextMessage == null;
-
-	string HelperTextClasses => Message.IsMine ? "helper-text-mine" : "helper-text-theirs";
-
-	string BubbleJustifyClasses => Message.IsMine ? "bubble-justify-mine" : "bubble-justify-theirs";
 
 	string BubbleStyleClasses
 	{
 		get
 		{
-			var result = new List<string>(10);
-			result.AddRange("px-4", "py-2", "rounded-xl");
+			var result = new List<string>(8);
 
-			if (ShouldAnimate)
+			result.Add("bubble");
+			if (!Message.IsMine)
 			{
-				result.Add("bubble-animation");
+				result.Add("bubble-theirs");
 			}
 
-			if (Message.IsMine)
+
+			if (ShowTail)
 			{
-				result.Add("order-2");
-				result.Add("bubble-color-mine");
-				if (ShowBubbleTail)
-				{
-					result.Add("bubble-tail-mine");
-					result.Add("mb-1");
-				}
-			}
-			else
-			{
-				result.Add("bubble-color-theirs");
-				if (ShowBubbleTail)
+				result.Add("bubble-tail");
+				if (!Message.IsMine)
 				{
 					result.Add("bubble-tail-theirs");
-					result.Add("mb-1");
+				}
+			}
+
+			if (Animate)
+			{
+				result.Add("bubble-animation");
+				if (!Message.IsMine)
+				{
+					result.Add("bubble-animation-theirs");
 				}
 			}
 
 			return string.Join<string>(' ', result);
 		}
+	}
+
+	static bool isUrl(string str)
+	{
+		return Uri.IsWellFormedUriString(str, UriKind.Absolute) && new Uri(str).Host.Length > 0 ? true : false;
+	}
+
+	void UrlParsedMessage(RenderTreeBuilder __builder)
+	{
+		<MudText Typo="Typo.body1" Inline>
+			@if (Message.Body?.Contains(Uri.SchemeDelimiter) ?? false)
+			{
+				foreach (var word in Message.Body.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+				{
+					if (isUrl(word))
+					{
+						<MudLink Href="@word" Target="_blank" Color="Color.Inherit" Underline="Underline.Always">@word</MudLink>
+					}
+					else
+					{
+						@word;
+					}
+					@Whitespace
+				}
+			}
+			else
+			{
+				@Message.Body;
+			}
+		</MudText>
 	}
 
 }

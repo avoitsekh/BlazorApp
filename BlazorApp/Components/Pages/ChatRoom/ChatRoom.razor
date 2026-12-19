@@ -122,9 +122,14 @@ else
 		_dotNetHelper.invokeMethodAsync("OnBrowserTabClosing");
 	}
 
-	window.scrollToBottom = (elementId) => {
+	window.scrollToBottom = (elementId, scrollBehavior = 'instant') => {
 		const el = document.getElementById(elementId);
-		if (el) el.scrollTop = el.scrollTop = el.scrollHeight;
+		if (el) {
+			el.scrollTo({
+				top: el.scrollHeight,
+				behavior: scrollBehavior,
+			});
+		}
 	}
 
 </script>
@@ -164,7 +169,7 @@ else
 		{
 			hasRendered = true;
 			timeZone = await JS.GetBrowserTimeZoneAsync();
-			await JSR.InvokeVoidAsync("scrollToBottom", "message-container");
+			await ScrollToBottom(smoothScrolling: true);
 
 			HookEvents();
 		}
@@ -216,12 +221,17 @@ else
 		}
 	}
 
+	async Task ScrollToBottom(bool smoothScrolling = false)
+	{
+		await JSR.InvokeVoidAsync("scrollToBottom", "message-container", smoothScrolling ? "smooth" : "instant");
+	}
+
 	void OnMessageReceived(object? sender, Message message)
 	{
 		InvokeAsync(StateHasChanged);
 		InvokeAsync(async () =>
 		{
-			await JSR.InvokeVoidAsync("scrollToBottom", "message-container");
+			await ScrollToBottom();
 		});
 	}
 
