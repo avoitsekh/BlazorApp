@@ -1,4 +1,8 @@
-﻿@using Microsoft.AspNetCore.Components.Rendering
+﻿@inject JSExtensionsService JS
+@inject AttachmentsDataService Attachments
+
+@using Microsoft.AspNetCore.Components.Rendering
+
 
 @if (Message.IsNotification)
 {
@@ -16,6 +20,32 @@ else
 			<MudText Typo="Typo.body2" Class="bubble-time">@Time</MudText>
 			<div class="@BubbleStyleClasses">
 				@UrlParsedMessage
+				@if (Message.HasAttachments)
+				{
+					@* <MudDivider DividerType="DividerType.Middle" /> *@
+					@foreach (var attachmentInfo in Message.Attachments)
+					{
+						if (attachmentInfo != null)
+						{
+							<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
+
+								<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
+
+								
+								<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachmentInfo))" Style="width: 100%">
+									<MudText>@attachmentInfo.Filename</MudText>
+								</MudLink>
+								
+								@* <MudText Inline Truncate>
+									<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachmentInfo))">@attachmentInfo.Filename</MudLink>
+								</MudText> *@
+
+								<MudText Style="white-space: nowrap">(@SizeSuffix(attachmentInfo.Size))</MudText>
+
+							</MudStack>
+						}
+					}
+				}
 			</div>
 		</MudStack>
 	</MudStack>
@@ -109,4 +139,33 @@ else
 		</MudText>
 	}
 
+	async Task OnAttachmentDownloadClicked(AttachmentInfo attachmentInfo)
+	{
+		if (attachmentInfo != null)
+		{
+			var attachment = Attachments.Get(attachmentInfo.Id);
+			await JS.DownloadFileAsync(attachment.Filename, "application/octet-stream", attachment.Data);
+		}
+	}
+
+	static readonly string[] SizeSuffixes = { "bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB" };
+
+	static string SizeSuffix(Int64 value, int decimalPlaces = 1)
+	{
+		int i = 0;
+		decimal dValue = (decimal)value;
+
+		while (Math.Round(dValue, decimalPlaces) >= 1000)
+		{
+			dValue /= 1024;
+			i++;
+		}
+
+		if (SizeSuffixes[i] == SizeSuffixes[0])
+		{
+			decimalPlaces = 0;
+		}
+
+		return string.Format("{0:n" + decimalPlaces + "} {1}", dValue, SizeSuffixes[i]);
+	}
 }

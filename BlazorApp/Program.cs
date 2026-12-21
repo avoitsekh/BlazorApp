@@ -32,6 +32,7 @@ builder.Services.AddMudBlazorSnackbar(options =>
 });
 builder.Services.AddCors(options => options.AddPolicy("Allow All CORS", p => p.AllowAnyMethod().AllowAnyHeader().AllowAnyOrigin()));
 builder.Services.AddScoped<ChatClient>();
+builder.Services.AddSingleton<AttachmentsDataService>();
 
 builder.Services.AddSignalR()
 	.AddHubOptions<ChatHub>(options =>

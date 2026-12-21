@@ -1,13 +1,53 @@
-﻿<MudForm OnEnterPressed="OnSendMessageClicked" Style="width: 100%;">
-	<MudPaper Width="100%" Class="d-flex align-center gap-1 rounded-pill pa-1 pl-5" Elevation="1">
-		@if (Client.IsReconnecting)
+﻿@inject ISnackbar Snackbar
+@inject AttachmentsDataService Attachments
+
+<MudForm OnEnterPressed="OnSendMessageClicked" Style="width: 100%;">
+	<MudPaper Width="100%" Class="d-flex align-center gap-1 rounded-pill pa-1" Elevation="1">
+		@if (Client!.IsReconnecting)
 		{
-			<MudTextField T="string" Text="Connection lost, reconnecting..." Underline="false" ReadOnly="true" />
+			<MudTextField T="string" Text="Connection lost, reconnecting..." Underline="false" ReadOnly="true" Class="pl-4" />
 			<MudProgressCircular Size="Size.Small" Color="Color.Inherit" Indeterminate="true" Style="margin: 9px;" />
 		}
 		else
 		{
-			<MudTextField @ref="messageTextBox" T="string" Immediate Placeholder="Type your message here..." Underline="false" @bind-Value="messageText" MaxLength="2000" AutoFocus />
+#if DEBUG
+			<div>
+				<MudIconButton Icon="@Icons.Material.Filled.AttachFile" OnClick="@(() => attachmentMenuOn = !attachmentMenuOn)" />
+
+				<MudOverlay @bind-Visible="attachmentMenuOn" AutoClose="true" />
+				<MudPopover Open="attachmentMenuOn" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="Origin.CenterCenter" TransformOrigin="Origin.BottomLeft" Paper="false">
+					<MudPaper Class="pa-1" Elevation="3" MaxWidth="280px">
+							
+						<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileUploadClicked">
+							<CustomContent>
+								<MudButton StartIcon="@Icons.Material.Outlined.AddCircleOutline" OnClick="@context.OpenFilePickerAsync" Class="mb-1">Add Attachment</MudButton>
+							</CustomContent>
+							@* <SelectedTemplate /> *@
+
+						</MudFileUpload>
+
+						<MudDivider />
+						<MudStack Wrap="Wrap.NoWrap" Spacing="0" Class="py-1 pl-1 pr-0">
+							@foreach (var file in attachmentList)
+							{
+								<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
+									<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
+									<MudText Truncate Style="white-space: nowrap; user-select: none;">@file</MudText>
+									<MudText Style="white-space: nowrap; user-select: none;">(170.55 KB)</MudText>
+									<MudIconButton Icon="@Icons.Material.Outlined.RemoveCircleOutline" Size="Size.Medium" Style="height: 2em; width: 2em;" />
+									@* <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" /> *@
+									@* <MudIconButton Icon="@Icons.Material.Outlined.Cancel" Size="Size.Medium" /> *@
+								</MudStack>
+							}
+						</MudStack>
+
+					</MudPaper>
+				</MudPopover>
+			</div>
+#else
+			<div class="pl-3" />
+#endif
+			<MudTextField @ref="messageTextBox" T="string" Immediate Placeholder="Type your message here..." Underline="false" @bind-Value="message.Body" MaxLength="2000" AutoFocus />
 			<MudIconButton Icon="@send" Size="Size.Medium" OnClick="OnSendMessageClicked" 
 				contenteditable="true" Style="outline: none; caret-color: transparent;" onkeydown="if(event.target==this) return false;" />
 		}
@@ -15,32 +55,92 @@
 </MudForm>
 
 
-@code {
+	@code {
 
-	string? messageText;
+	bool attachmentMenuOn;
+	List<string> attachmentList = new() { "some-filename-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg", "DSCF6730.JPG", "a.dat" };
 	MudTextField<string>? messageTextBox;
+	Message message = new();
 
 	[CascadingParameter]
 	ChatClient? Client { get; set; }
 
 	const string send =
 @"<svg version=""1.1"" fill=""currentColor"" xmlns=""http://www.w3.org/2000/svg"" xmlns:xlink=""http://www.w3.org/1999/xlink"" 
-	 width=""26"" height=""26"" viewBox=""3 -1 32 32"" xml:space=""preserve"">
-<path class=""puchipuchi_een"" d=""M30.291,2.87l-9.581,25.26c-0.39,1.029-1.346,1.234-2.123,0.456c0,0-6.036-6.036-6.586-6.586
-	s-0.359-1.631,0.425-2.403l13.316-13.11c0.784-0.772,0.711-0.856-0.163-0.187L10.588,17.784c-0.873,0.669-2.224,0.58-3.002-0.198
-	l-4.172-4.172c-0.778-0.778-0.573-1.733,0.456-2.124l25.26-9.581C30.159,1.319,30.681,1.841,30.291,2.87z M8.707,20.121
-	C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.472-0.283,0.539-0.833,0.15-1.222L8.707,20.121z""
-	/>
+width=""26"" height=""26"" viewBox=""3 -1 32 32"" xml:space=""preserve"">
+<path d=""M30.291,2.87l-9.581,25.26c-0.39,1.029-1.346,1.234-2.123,0.456c0,0-6.036-6.036-6.586-6.586
+s-0.359-1.631,0.425-2.403l13.316-13.11c0.784-0.772,0.711-0.856-0.163-0.187L10.588,17.784c-0.873,0.669-2.224,0.58-3.002-0.198
+l-4.172-4.172c-0.778-0.778-0.573-1.733,0.456-2.124l25.26-9.581C30.159,1.319,30.681,1.841,30.291,2.87z M8.707,20.121
+C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.472-0.283,0.539-0.833,0.15-1.222L8.707,20.121z""/>
 </svg>
 ";
 
 	async Task OnSendMessageClicked()
 	{
-		if (!string.IsNullOrWhiteSpace(messageText) && Client.IsJoined)
+		if (Client!.IsJoined && !message.IsEmpty)
 		{
-			await Client.SendMessage(new() { Body = messageText });
-			messageText = null;
+			await Client.SendMessage(message);
+			message.Clear();
 		}
 		messageTextBox?.FocusAsync();
+	}
+
+	async Task OnFileUploadClicked(InputFileChangeEventArgs args)
+	{
+		var maxUploadFileSize = 5 * 1024 * 1024;
+		var browserFile = args.File;
+		var error = string.Empty;
+
+		if (browserFile != null)
+		{
+			try
+			{
+				if (browserFile.Size > maxUploadFileSize)
+				{
+					throw new Exception($"File exceeds maximum allowed size of {maxUploadFileSize} bytes.");
+				}
+
+				using var mem = new MemoryStream(capacity: maxUploadFileSize);
+
+				using var stream = browserFile.OpenReadStream(maxAllowedSize: maxUploadFileSize);
+				await stream.CopyToAsync(mem);
+				mem.Seek(0, SeekOrigin.Begin);
+
+				// using var fs = File.Create("C:\\Temp\\" + file.Name);
+				// mem.CopyTo(fs);
+
+				var bytes = mem.ToArray();
+
+				var a = new AttachmentEntity()
+				{
+					Filename = browserFile.Name,
+					Size = bytes.LongLength,
+					Data = bytes,
+					CreateDateTime = DateTime.Now,
+				};
+
+				int? id = Attachments.Add(a);
+
+
+				if (id.HasValue)
+				{
+					message.Attachments = new();
+					message.Attachments.Add(new(a.Id.Value, a.Filename, a.Size.Value));
+
+					// message.Attachments.Add(new()
+					// {
+					// 	Id = a.Id,
+					// 	Filename = a.Filename,
+					// 	Size = a.Size,
+					// });
+				}
+			}
+			catch (Exception ex)
+			{
+				error = ex.GetBaseException().Message;
+				Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
+			}
+			
+		}
 	}
 }
