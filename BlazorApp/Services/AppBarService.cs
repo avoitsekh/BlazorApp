@@ -28,7 +28,7 @@ class AppBarService
 				OnValueChanged();
 			}
 		}
-	} = false;
+	}
 
 	void OnValueChanged()
 	{

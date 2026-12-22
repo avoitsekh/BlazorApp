@@ -23,24 +23,24 @@ else
 				@if (Message.HasAttachments)
 				{
 					@* <MudDivider DividerType="DividerType.Middle" /> *@
-					@foreach (var attachmentInfo in Message.Attachments)
+					@foreach (var attachment in Message.Attachments)
 					{
-						if (attachmentInfo != null)
+						if (attachment != null)
 						{
 							<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
 
 								<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
 
 								
-								<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachmentInfo))" Style="width: 100%">
-									<MudText>@attachmentInfo.Filename</MudText>
+								<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachment))" Style="width: 100%">
+									<MudText>@attachment.Filename</MudText>
 								</MudLink>
 								
 								@* <MudText Inline Truncate>
 									<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachmentInfo))">@attachmentInfo.Filename</MudLink>
 								</MudText> *@
 
-								<MudText Style="white-space: nowrap">(@SizeSuffix(attachmentInfo.Size))</MudText>
+								<MudText Style="white-space: nowrap">(@HelperMethods.FormatBytes(attachment.Size))</MudText>
 
 							</MudStack>
 						}
@@ -139,33 +139,13 @@ else
 		</MudText>
 	}
 
-	async Task OnAttachmentDownloadClicked(AttachmentInfo attachmentInfo)
+	async Task OnAttachmentDownloadClicked(Attachment attachment)
 	{
-		if (attachmentInfo != null)
+		if (attachment != null)
 		{
-			var attachment = Attachments.Get(attachmentInfo.Id);
-			await JS.DownloadFileAsync(attachment.Filename, "application/octet-stream", attachment.Data);
+			var attachmentEntity = Attachments.Get(attachment.Id);
+			await JS.DownloadFileAsync(attachment.Filename, "application/octet-stream", attachmentEntity.Data);
 		}
 	}
 
-	static readonly string[] SizeSuffixes = { "bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB" };
-
-	static string SizeSuffix(Int64 value, int decimalPlaces = 1)
-	{
-		int i = 0;
-		decimal dValue = (decimal)value;
-
-		while (Math.Round(dValue, decimalPlaces) >= 1000)
-		{
-			dValue /= 1024;
-			i++;
-		}
-
-		if (SizeSuffixes[i] == SizeSuffixes[0])
-		{
-			decimalPlaces = 0;
-		}
-
-		return string.Format("{0:n" + decimalPlaces + "} {1}", dValue, SizeSuffixes[i]);
-	}
 }

@@ -12,34 +12,46 @@
 		{
 #if DEBUG
 			<div>
-				<MudIconButton Icon="@Icons.Material.Filled.AttachFile" OnClick="@(() => attachmentMenuOn = !attachmentMenuOn)" />
+				<MudIconButton Icon="@Icons.Material.Filled.AttachFile" OnClick="@(() => attachmentMenuVisible = !attachmentMenuVisible)" />
 
-				<MudOverlay @bind-Visible="attachmentMenuOn" AutoClose="true" />
-				<MudPopover Open="attachmentMenuOn" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="Origin.CenterCenter" TransformOrigin="Origin.BottomLeft" Paper="false">
+				<MudOverlay @bind-Visible="attachmentMenuVisible" AutoClose="true" />
+				<MudPopover Open="attachmentMenuVisible" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="Origin.CenterCenter" TransformOrigin="Origin.BottomLeft" Paper="false">
 					<MudPaper Class="pa-1" Elevation="3" MaxWidth="280px">
 							
 						<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileUploadClicked">
 							<CustomContent>
-								<MudButton StartIcon="@Icons.Material.Outlined.AddCircleOutline" OnClick="@context.OpenFilePickerAsync" Class="mb-1">Add Attachment</MudButton>
+								<MudButton StartIcon="@Icons.Material.Outlined.AddCircleOutline" OnClick="@context.OpenFilePickerAsync">Add Attachment</MudButton>
 							</CustomContent>
-							@* <SelectedTemplate /> *@
+							<SelectedTemplate />
 
 						</MudFileUpload>
 
-						<MudDivider />
-						<MudStack Wrap="Wrap.NoWrap" Spacing="0" Class="py-1 pl-1 pr-0">
-							@foreach (var file in attachmentList)
-							{
-								<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
-									<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-									<MudText Truncate Style="white-space: nowrap; user-select: none;">@file</MudText>
-									<MudText Style="white-space: nowrap; user-select: none;">(170.55 KB)</MudText>
-									<MudIconButton Icon="@Icons.Material.Outlined.RemoveCircleOutline" Size="Size.Medium" Style="height: 2em; width: 2em;" />
-									@* <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" /> *@
-									@* <MudIconButton Icon="@Icons.Material.Outlined.Cancel" Size="Size.Medium" /> *@
-								</MudStack>
-							}
-						</MudStack>
+						@if (message.HasAttachments)
+						{
+							<MudDivider Class="mt-1" />
+							<MudStack Wrap="Wrap.NoWrap" Spacing="0" Class="py-1 pl-1 pr-0">
+								@foreach (var attachment in message.Attachments)
+								{
+									<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
+										<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
+										<MudText Truncate Class="filename-text">@attachment.Filename</MudText>
+										<MudText Class="filename-text">@HelperMethods.FormatBytes(@attachment.Size)</MudText>
+										@if (attachment.UploadedPercentage < 100)
+										{
+											<MudIconButton Icon="@Icons.Material.Outlined.Cancel" Size="Size.Medium" Class="cancel-button" OnClick="() => OnAttachmentUploadCancelClicked(attachment)" />
+										}
+										else
+										{
+											<MudIconButton Icon="@Icons.Material.Outlined.RemoveCircleOutline" Size="Size.Medium" Class="cancel-button" OnClick="() => OnAttachmentRemoveClicked(attachment)" />
+										}
+									</MudStack>
+									@if (attachment.UploadedPercentage < 100)
+									{
+										<MudProgressLinear Size="Size.Small" Value="@attachment.UploadedPercentage" Rounded Color="Color.Primary" Class="mb-1" />
+									}
+								}
+							</MudStack>
+						}
 
 					</MudPaper>
 				</MudPopover>
@@ -54,11 +66,22 @@
 	</MudPaper>
 </MudForm>
 
+<style>
+	.filename-text {
+		white-space: nowrap;
+		user-select: none;
+	}
 
-	@code {
+	.cancel-button {
+		height: 2em;
+		width: 2em;
+	}
+</style>
 
-	bool attachmentMenuOn;
-	List<string> attachmentList = new() { "some-filename-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg", "DSCF6730.JPG", "a.dat" };
+
+@code {
+
+	bool attachmentMenuVisible;
 	MudTextField<string>? messageTextBox;
 	Message message = new();
 
@@ -87,7 +110,7 @@ C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.
 
 	async Task OnFileUploadClicked(InputFileChangeEventArgs args)
 	{
-		var maxUploadFileSize = 5 * 1024 * 1024;
+		var maxUploadFileSize = 500 * 1024 * 1024;
 		var browserFile = args.File;
 		var error = string.Empty;
 
@@ -97,50 +120,43 @@ C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.
 			{
 				if (browserFile.Size > maxUploadFileSize)
 				{
-					throw new Exception($"File exceeds maximum allowed size of {maxUploadFileSize} bytes.");
+					throw new Exception($"File exceeds maximum allowed size of {HelperMethods.FormatBytes(maxUploadFileSize)}.");
 				}
 
-				using var mem = new MemoryStream(capacity: maxUploadFileSize);
-
-				using var stream = browserFile.OpenReadStream(maxAllowedSize: maxUploadFileSize);
-				await stream.CopyToAsync(mem);
-				mem.Seek(0, SeekOrigin.Begin);
-
-				// using var fs = File.Create("C:\\Temp\\" + file.Name);
-				// mem.CopyTo(fs);
-
-				var bytes = mem.ToArray();
-
-				var a = new AttachmentEntity()
-				{
-					Filename = browserFile.Name,
-					Size = bytes.LongLength,
-					Data = bytes,
-					CreateDateTime = DateTime.Now,
-				};
-
-				int? id = Attachments.Add(a);
-
-
-				if (id.HasValue)
+				if (message.Attachments == null)
 				{
 					message.Attachments = new();
-					message.Attachments.Add(new(a.Id.Value, a.Filename, a.Size.Value));
-
-					// message.Attachments.Add(new()
-					// {
-					// 	Id = a.Id,
-					// 	Filename = a.Filename,
-					// 	Size = a.Size,
-					// });
 				}
+
+				CancellationTokenSource s = new();
+				// s.Token;
+
+				var a = new Attachment()
+				{
+					Filename = browserFile.Name,
+					Size = browserFile.Size,
+				};
+
+				message.Attachments.Add(a);
+				var id = await Attachments.AddAsync(browserFile, (x) => { a.UploadedPercentage = x; StateHasChanged(); }, a.token);
 			}
 			catch (Exception ex)
 			{
 				error = ex.GetBaseException().Message;
 				Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
 			}
-			
+
 		}
+	}
+
+	void OnAttachmentRemoveClicked(Attachment args)
+	{
+		message.Attachments.Remove(args);
+		// todo: remove from db as well
+	}
+
+	void OnAttachmentUploadCancelClicked(Attachment attachment)
+	{
+		// todo: cancel upload - OnAttachmentRemoveClicked() then remove from list
 	}
 }

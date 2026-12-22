@@ -15,7 +15,7 @@ class AttachmentsDbContext : DbContext
 	{
 		base.OnModelCreating(modelBuilder);
 
-		modelBuilder.Entity<AttachmentEntity>().ToTable("Attachments");
+		modelBuilder.Entity<AttachmentEntity>().ToTable(nameof(Attachments));
 		modelBuilder.Entity<AttachmentEntity>().HasIndex(x => x.Id);
 		modelBuilder.Entity<AttachmentEntity>().Property(x => x.Filename).UseCollation("nocase");
 	}

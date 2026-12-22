@@ -236,7 +236,7 @@
 			{
 				if (file.Size > maxUploadFileSize)
 				{
-					throw new Exception($"File exceeds maximum allowed size of {maxUploadFileSize} bytes.");
+					throw new Exception($"File exceeds maximum allowed size of {HelperMethods.FormatBytes(maxUploadFileSize)}.");
 				}
 
 				using var reader = new StreamReader(file.OpenReadStream(maxAllowedSize: maxUploadFileSize));
