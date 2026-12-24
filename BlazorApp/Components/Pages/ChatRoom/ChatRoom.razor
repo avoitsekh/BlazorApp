@@ -11,14 +11,24 @@
 <TitleProvider Title="Chat Room" />
 <BackgroundImageProvider InlineSvg="@SvgBackgrounds.LargeTriangles" Style="@BackgroundStyle" />
 
+
+@* <AttachmentMenuItem Attachment="msg.Attachments[0]" /> *@
+
+
+
 @if (!Client.IsJoined)
 {
 	<MudForm OnEnterPressed="JoinChat" Class="d-flex justify-center align-center chat-join-container">
+
+		
+		@* <AttachmentMenu Message="msg" /> *@
+
+
 		<MudPaper MaxWidth="35em" MinWidth="12em" Width="100%" Class="d-flex align-center gap-1 rounded-pill pa-1 pl-5" Elevation="1">
 			<MudTextField T="string" Immediate Placeholder="Enter your name to start chatting..." Underline="false" AutoFocus @bind-Value="usernameToJoin" />
 			@if (Client.IsJoining)
 			{
-				<MudProgressCircular Size="Size.Small" Color="Color.Inherit" Indeterminate="true" Style="margin: 9px;" />
+				<MudProgressCircular Size="Size.Small" Color="Color.Inherit" Indeterminate="true" StrokeWidth="4" Style="margin: 1em" />
 			}
 			else
 			{
@@ -137,6 +147,8 @@ else
 
 @code {
 
+	Message msg = new(); // todo: remove after test
+
 	[CascadingParameter]
 	Breakpoint Breakpoint { get; set; }
 
@@ -161,6 +173,12 @@ else
 	public ChatRoom()
 	{
 		dotNetRef = DotNetObjectReference.Create(this);
+
+
+		// msg.Attachments = new();
+		// msg.Attachments.Add(new() { Filename = "aaaaaaa.txt", Size = 2225556677, UploadedPercentage = 35 });
+		// msg.Attachments.Add(new() { Filename = "aaaaaaa-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.txt", Size = 2225556677, UploadedPercentage = 100 });
+
 	}
 
 	protected override async Task OnAfterRenderAsync(bool firstRender)

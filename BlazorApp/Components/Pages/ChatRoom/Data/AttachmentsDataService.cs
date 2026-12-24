@@ -1,5 +1,4 @@
 ﻿using BlazorApp.Components.Pages.ChatRoom.Data;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,16 +23,18 @@ public class AttachmentsDataService : IDisposable
 	const int UploadBufferSize = 32 * 1024;
 
 	//public async Task<Attachment> AddAsync(IBrowserFile browserFile, Action<int> reportProgress = null)
-	public async Task<long> AddAsync(IBrowserFile browserFile, Action<int> reportProgress = null, CancellationToken token = default)
+	//public async Task<long> AddAsync(IBrowserFile browserFile, Action<int> reportProgress = null, CancellationToken token = default)
+	public async Task<long> AddAsync(Attachment attachment)
 	{
 		int progress = 0;
 
 		var connection = (SqliteConnection)DbContext.Database.GetDbConnection();
 		connection.Open();
 
-		var rowId = PreAllocateBlobSpace(browserFile.Size);
+		var rowId = PreAllocateBlobSpace(attachment.Size);
 
-		using (var sourceStream = browserFile.OpenReadStream(browserFile.Size, token))
+		//using (var sourceStream = browserFile.OpenReadStream(browserFile.Size, token))
+		using (var sourceStream = attachment.OpenReadStream())
 		using (var blobStream = new SqliteBlob(connection, nameof(AttachmentsDbContext.Attachments), nameof(AttachmentEntity.Data), rowId))
 		{
 			//await sourceStream.CopyToAsync(blobStream);
@@ -44,22 +45,23 @@ public class AttachmentsDataService : IDisposable
 
 			while ((read = await sourceStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
 			{
-				if (token.IsCancellationRequested)
+				if (attachment.CancellationToken.IsCancellationRequested)
 				{
 					return 0;
 				}
 				await blobStream.WriteAsync(buffer, 0, read);
 				totalRead += read;
-				progress = (int)((double)totalRead / (double)browserFile.Size * 100D);
-				reportProgress?.Invoke((int)progress);
+				progress = (int)((double)totalRead / (double)attachment.Size * 100D);
+				//reportProgress?.Invoke((int)progress);
+				attachment.UploadedPercentage = (int)progress;
 			}
 		}
 
 		var a = new AttachmentEntity()
 		{
 			Id = rowId,
-			Filename = browserFile.Name,
-			Size = browserFile.Size,
+			Filename = attachment.Filename,
+			Size = attachment.Size,
 			CreateDateTime = DateTime.Now,
 		};
 

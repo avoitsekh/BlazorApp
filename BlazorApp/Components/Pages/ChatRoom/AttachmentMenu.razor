@@ -1,0 +1,116 @@
+﻿@inject AttachmentsDataService Attachments
+@inject ISnackbar Snackbar
+
+<div>
+	<MudBadge Content="@(Message.HasAttachments ? Message.Attachments.Count : 0)" Overlap="true" Color="Color.Secondary" Dot Visible="Message.HasAttachments">
+		<MudIconButton Icon="@Icons.Material.Filled.AttachFile" OnClick="MenuToggle" id="attachment-menu-button" />
+	</MudBadge>
+
+	<MudOverlay @bind-Visible="@showMenu" AutoClose="true" OnClick="MenuToggle" Modal="false" data-modeless-ignore-element-id="attachment-menu-button" />
+	<MudPopover Open="@showMenu" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="Origin.TopLeft" TransformOrigin="Origin.BottomLeft" Paper="false">
+		@* <div style="min-width: 28em;"> *@
+			<MudStack Wrap="Wrap.NoWrap" Spacing="2" Class="mb-2" >
+				<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileUploadClicked">
+					<CustomContent>
+						<MudIconButton Icon="@Icons.Material.Outlined.AddCircleOutline" Size="Size.Medium" OnClick="@context.OpenFilePickerAsync" Class="action-button mud-elevation-5" Style="color: white !important; background-color: var(--mud-palette-secondary)" />
+					</CustomContent>
+					<SelectedTemplate />
+				</MudFileUpload>
+				@if (Message.HasAttachments)
+				{
+					foreach (var attachment in Message.Attachments)
+					{
+						<AttachmentMenuItem Attachment="attachment" AttachmentRemoveClicked="OnAttachmentRemoveClicked" />
+					}
+				}
+			</MudStack>
+		@* </div> *@
+	</MudPopover>
+</div>
+
+<style>
+
+	.filename-text {
+		white-space: nowrap;
+		user-select: none;
+	}
+
+	.action-button {
+		height: 2em;
+		width: 2em;
+	}
+
+	.cancel-button {
+		margin-left: -0.2em;
+	}
+
+	.mud-badge-root .mud-badge-wrapper {
+		top: 0.3em;
+		left: -0.4em;
+	}
+
+	.mud-badge.mud-badge-dot {
+		height: 0.5em;
+		width: 0.5em;
+	}
+
+</style>
+
+
+@code {
+
+	bool showMenu;
+
+	[Parameter, EditorRequired]
+	public Message? Message { get; set; }
+
+
+	void MenuToggle()
+	{
+		showMenu = !showMenu;
+	}
+
+	async Task OnFileUploadClicked(InputFileChangeEventArgs args)
+	{
+		var maxUploadFileSize = 500 * 1024 * 1024;
+		var browserFile = args.File;
+		var error = string.Empty;
+
+		if (browserFile != null)
+		{
+			try
+			{
+				if (browserFile.Size > maxUploadFileSize)
+				{
+					throw new Exception($"File exceeds maximum allowed size of {HelperMethods.FormatBytes(maxUploadFileSize, showZeroDecimals: false)}.");
+				}
+
+				if (Message.Attachments == null)
+				{
+					Message.Attachments = new();
+				}
+
+				var attachment = new Attachment(browserFile);
+				attachment.UploadedPercentageChanged += (o, e) => { StateHasChanged(); };
+				Message.Attachments.Add(attachment);
+				await attachment.Upload(Attachments);
+			}
+			catch (TaskCanceledException)
+			{
+				Snackbar.Add("Uploading file was cancelled", Severity.Warning);
+			}
+			catch (Exception ex)
+			{
+				error = ex.GetBaseException().Message;
+				Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
+			}
+
+		}
+	}
+
+	void OnAttachmentRemoveClicked(Attachment attachment)
+	{
+		Message.Attachments.Remove(attachment);
+	}
+
+}

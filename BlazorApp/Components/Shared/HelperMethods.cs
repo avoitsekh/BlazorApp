@@ -4,20 +4,31 @@ public static class HelperMethods
 {
 	static readonly string[] Size = { "bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB" };
 
-	public static string FormatBytes(Int64 sizeInBytes, int decimalPlaces = 1)
+	public static string FormatBytes(Int64 sizeInBytes, int decimalPlaces = 1, bool showZeroDecimals = true)
 	{
 		int i = 0;
 		decimal dValue = (decimal)sizeInBytes;
 
-		while (Math.Round(dValue, decimalPlaces) >= 1000)
+		while (Math.Round(dValue, decimalPlaces) >= 1024)
 		{
 			dValue /= 1024;
 			i++;
 		}
 
-		if (Size[i] == Size[0])
+		dValue = Math.Round(dValue, decimalPlaces);
+
+		if (decimalPlaces > 0 && Size[i] == Size[0])
 		{
 			decimalPlaces = 0;
+		}
+
+		if (!showZeroDecimals)
+		{
+			var decimals = dValue - Math.Truncate(dValue);
+			if (decimals == 0)
+			{
+				decimalPlaces = 0;
+			}
 		}
 
 		return string.Format("{0:N" + decimalPlaces + "} {1}", dValue, Size[i]);
