@@ -1,4 +1,4 @@
-﻿@inject AttachmentsDataService Attachments
+﻿@inject AttachmentsDataService AttachmentsDataService
 @inject ISnackbar Snackbar
 
 <div>
@@ -18,7 +18,7 @@
 				</MudFileUpload>
 				@if (Message.HasAttachments)
 				{
-					foreach (var attachment in Message.Attachments)
+					foreach (var attachment in Message.Attachments.Cast<BrowserAttachment>())
 					{
 						<AttachmentMenuItem Attachment="attachment" AttachmentRemoveClicked="OnAttachmentRemoveClicked" />
 					}
@@ -90,27 +90,34 @@
 					Message.Attachments = new();
 				}
 
-				var attachment = new Attachment(browserFile);
-				attachment.UploadedPercentageChanged += (o, e) => { StateHasChanged(); };
+				var attachment = new BrowserAttachment
+				{
+					BrowserFile = browserFile,
+					DataService = AttachmentsDataService,
+				};
 				Message.Attachments.Add(attachment);
-				await attachment.Upload(Attachments);
-			}
-			catch (TaskCanceledException)
-			{
-				Snackbar.Add("Uploading file was cancelled", Severity.Warning);
+				await attachment.Upload();
 			}
 			catch (Exception ex)
 			{
-				error = ex.GetBaseException().Message;
-				Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
+				if (ex is OperationCanceledException or TaskCanceledException)
+				{
+					Snackbar.Add("Uploading file was cancelled", Severity.Warning);
+				}
+				else
+				{
+					error = ex.GetBaseException().Message;
+					Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
+				}
 			}
 
 		}
 	}
 
-	void OnAttachmentRemoveClicked(Attachment attachment)
+	async Task OnAttachmentRemoveClicked(BrowserAttachment attachment)
 	{
 		Message.Attachments.Remove(attachment);
+		StateHasChanged();
 	}
 
 }

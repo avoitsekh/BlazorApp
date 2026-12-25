@@ -40,7 +40,7 @@ C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.
 
 	async Task OnSendMessageClicked()
 	{
-		if (Client!.IsJoined && !message.IsEmpty)
+		if (Client!.IsJoined)
 		{
 			await Client.SendMessage(message);
 			message.Clear();

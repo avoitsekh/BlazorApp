@@ -1,4 +1,4 @@
-﻿@inject JSExtensionsService JS
+﻿@inject JSHelperMethods JS
 @inject ISnackbar Snackbar
 
 
@@ -125,7 +125,7 @@
 				await Task.Delay(60);
 
 				var bytes = ExportToExcel.GetByteArray(Payments);
-				await JS.DownloadFileAsync(Constants.AmortizationScheduleExcelFilename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);
+				await JS.DownloadFileAsync(Constants.AmortizationScheduleExcelFilename, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 			}
 			catch (Exception ex)
 			{

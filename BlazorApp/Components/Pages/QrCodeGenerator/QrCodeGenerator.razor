@@ -4,7 +4,7 @@
 @using SkiaSharp.QrCode.Image
 
 @inject ISnackbar Snackbar
-@inject JSExtensionsService JS
+@inject JSHelperMethods JS
 
 
 <TitleProvider Title="QR Code Generator" />
@@ -309,7 +309,7 @@
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.png", "image/png", ImageFactory!.ToPngBytes());
+			await JS.DownloadFileAsync("qrcode.png", ImageFactory!.ToPngBytes(), "image/png");
 		}
 		catch (Exception ex)
 		{
@@ -321,7 +321,7 @@
 	{
 		try
 		{
-			await JS.DownloadFileAsync("qrcode.svg", "image/svg+xml", ImageFactory!.ToSvgBytes());
+			await JS.DownloadFileAsync("qrcode.svg", ImageFactory!.ToSvgBytes(), "image/svg+xml");
 		}
 		catch (Exception ex)
 		{
@@ -333,7 +333,7 @@
 	{
 		try
 		{
-			await JS.CopyToClipboardAsync("image/png", ImageFactory!.ToPngBytes());
+			await JS.CopyToClipboardAsync(ImageFactory!.ToPngBytes(), "image/png");
 			Snackbar.Add("QR Code copied to clipboard", Severity.Info);
 		}
 		catch (Exception ex)

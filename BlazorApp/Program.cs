@@ -1,7 +1,7 @@
 using BlazorApp.Components;
+using BlazorApp.Components.Layout;
 using BlazorApp.Components.Pages.ChatRoom;
 using BlazorApp.Components.Pages.CurrencyConverter;
-using BlazorApp.Services;
 using MudBlazor;
 using MudBlazor.Services;
 
@@ -18,7 +18,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient<CurrencyConverterDataService>();
 builder.Services.AddScoped<CurrencyConverterState>();
 builder.Services.AddScoped<AppBarService>();
-builder.Services.AddScoped<JSExtensionsService>();
+builder.Services.AddScoped<JSHelperMethods>();
 
 builder.Services.AddScoped<ISnackbar, SnackbarService>();
 builder.Services.AddMudBlazorSnackbar(options =>
@@ -32,7 +32,7 @@ builder.Services.AddMudBlazorSnackbar(options =>
 });
 builder.Services.AddCors(options => options.AddPolicy("Allow All CORS", p => p.AllowAnyMethod().AllowAnyHeader().AllowAnyOrigin()));
 builder.Services.AddScoped<ChatClient>();
-builder.Services.AddSingleton<AttachmentsDataService>();
+builder.Services.AddScoped<AttachmentsDataService>();
 
 builder.Services.AddSignalR()
 	.AddHubOptions<ChatHub>(options =>
@@ -57,10 +57,11 @@ app.UseHttpsRedirection();
 app.UseCors("Allow All CORS");	// Allow connections from anywhere
 app.UseAntiforgery();
 
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-	.AddInteractiveServerRenderMode();
-
+//app.MapStaticAssets();
+app.UseStaticFiles();
+app.UseChatRoomStaticFiles();
 app.MapHub<ChatHub>(ChatHub.Path);
 
+app.MapRazorComponents<App>()
+	.AddInteractiveServerRenderMode();
 app.Run();

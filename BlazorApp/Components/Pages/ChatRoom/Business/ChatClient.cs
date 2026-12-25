@@ -95,7 +95,7 @@ public sealed class ChatClient : IDisposable
 
 	public async Task SendMessage(Message message)
 	{
-		if (_hubConnection?.State == HubConnectionState.Connected)
+		if (_hubConnection?.State == HubConnectionState.Connected && !message.IsEmpty)
 		{
 			message.Owner = Username;
 			await _hubConnection.SendAsync(nameof(ChatHub.Broadcast), message);

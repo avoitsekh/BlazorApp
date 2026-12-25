@@ -1,67 +1,64 @@
-﻿
-<MudProgressLinear Value="Attachment.UploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" Style="width: 28em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
+﻿@if (Attachment != null)
+{
+	<MudProgressLinear Value="Attachment.UploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" Style="width: 28em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
 
-	@* <MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Style="padding-left: 1.3em; width: 100%"> *@
-	<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-left: 1.3em; width: 100%">
-		<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-		<MudText Class="filename-text" Truncate>@Attachment.Filename</MudText>
-		<MudText Class="filename-text">(@HelperMethods.FormatBytes(Attachment.Size))</MudText>
-		<MudSpacer />
-		@if (Attachment.UploadedPercentage == 100)
-		{
-			<MudIconButton Icon="@Icons.Material.Outlined.RemoveCircleOutline" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => OnAttachmentRemoveClicked()" />
-		}
-		else
-		{
-			<MudIconButton Icon="@Icons.Material.Outlined.Cancel" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => OnAttachmentUploadCancelClicked()" />
-		}
-	</MudStack>
+		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-left: 1.3em; width: 100%">
+			<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
+			<MudText Class="filename-text" Truncate>@Attachment.Filename</MudText>
+			<MudText Class="filename-text">(@HelperMethods.FormatBytes(Attachment.Size))</MudText>
+			<MudSpacer />
+			<MudIconButton Icon="@(Attachment.IsUploaded ? Icons.Material.Outlined.RemoveCircleOutline : Icons.Material.Outlined.Cancel)" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => Attachment.IsUploaded ? OnAttachmentDeleteClicked() : OnAttachmentCancelClicked()" />
+		</MudStack>
 
-</MudProgressLinear>
-
+	</MudProgressLinear>
+}
 
 @* <div style="background-color: indigo;  display: inline-block;">
 
-	<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Style="padding-left: 1.3em; width: 100%">
-		<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-		<MudText Class="filename-text" Truncate>@Attachment.Filename</MudText>
-		<MudText Class="filename-text">(@HelperMethods.FormatBytes(Attachment.Size))</MudText>
-		<MudSpacer />
-		@if (Attachment.UploadedPercentage == 100)
-		{
-			<MudIconButton Icon="@Icons.Material.Outlined.RemoveCircleOutline" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => OnAttachmentRemoveClicked()" />
-		}
-		else
-		{
-			<MudIconButton Icon="@Icons.Material.Outlined.Cancel" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => OnAttachmentUploadCancelClicked()" />
-		}
-	</MudStack>
+	<MudStack...
 
 </div> *@
 
 
 @code {
 
+	[Parameter, EditorRequired]
+	public BrowserAttachment? Attachment { get; set; }
 
 	[Parameter, EditorRequired]
-	public Attachment? Attachment { get; set; }
+	public EventCallback<BrowserAttachment?> AttachmentRemoveClicked { get; set; }
 
-	[Parameter, EditorRequired]
-	public EventCallback<Attachment?> AttachmentRemoveClicked { get; set; }
-
-
-	void OnAttachmentRemoveClicked()
+	public override async Task SetParametersAsync(ParameterView parameters)
 	{
-		// todo: remove from db as well
-		AttachmentRemoveClicked.InvokeAsync(Attachment);
+		if (parameters.TryGetValue<BrowserAttachment>(nameof(Attachment), out var _attachment) && Attachment != _attachment)
+		{
+			Attachment = _attachment;
+			Attachment.UploadedPercentageChanged += (o, e) => StateHasChanged();
+			StateHasChanged();
+		}
+
+		if (parameters.TryGetValue<EventCallback<BrowserAttachment?>>(nameof(AttachmentRemoveClicked), out var _attachmentRemoveClicked))
+		{
+			AttachmentRemoveClicked = _attachmentRemoveClicked;
+		}
 	}
 
-	void OnAttachmentUploadCancelClicked()
+	async Task OnAttachmentCancelClicked()
 	{
-		// todo: cancel upload - OnAttachmentRemoveClicked() then remove from list
-		Attachment.CancelUpload();
-		AttachmentRemoveClicked.InvokeAsync(Attachment);
+		if (Attachment != null)
+		{
+			await AttachmentRemoveClicked.InvokeAsync(Attachment);
+			await Attachment.CancelUpload();
+		}
 	}
 
+	async Task OnAttachmentDeleteClicked()
+	{
+		if (Attachment != null)
+		{
+			await AttachmentRemoveClicked.InvokeAsync(Attachment);
+			await Attachment.Delete();
+		}
+	}
 
 }

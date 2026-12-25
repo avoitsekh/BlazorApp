@@ -1,4 +1,4 @@
-﻿@inject JSExtensionsService JS
+﻿@inject JSHelperMethods JS
 @inject AttachmentsDataService Attachments
 
 @using Microsoft.AspNetCore.Components.Rendering
@@ -22,7 +22,6 @@ else
 				@UrlParsedMessage
 				@if (Message.HasAttachments)
 				{
-					@* <MudDivider DividerType="DividerType.Middle" /> *@
 					@foreach (var attachment in Message.Attachments)
 					{
 						if (attachment != null)
@@ -30,15 +29,10 @@ else
 							<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
 
 								<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-
 								
 								<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachment))" Style="width: 100%">
 									<MudText>@attachment.Filename</MudText>
 								</MudLink>
-								
-								@* <MudText Inline Truncate>
-									<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachmentInfo))">@attachmentInfo.Filename</MudLink>
-								</MudText> *@
 
 								<MudText Style="white-space: nowrap">(@HelperMethods.FormatBytes(attachment.Size))</MudText>
 
@@ -138,13 +132,12 @@ else
 			}
 		</MudText>
 	}
-
+	 
 	async Task OnAttachmentDownloadClicked(Attachment attachment)
 	{
 		if (attachment != null)
 		{
-			var attachmentEntity = Attachments.Get(attachment.Id.Value);
-			await JS.DownloadFileAsync(attachment.Filename, "application/octet-stream", attachmentEntity.Data);
+			await JS.DownloadFileAsync(attachment.Filename, attachment.Url);
 		}
 	}
 

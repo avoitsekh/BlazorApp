@@ -1,4 +1,4 @@
-﻿namespace BlazorApp.Services;
+﻿namespace BlazorApp.Components.Layout;
 
 class AppBarService
 {

@@ -1,5 +1,5 @@
+using BlazorApp.Components.Layout;
 using BlazorApp.Components.Pages.CurrencyConverter.DTOs;
-using BlazorApp.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
@@ -16,7 +16,7 @@ public partial class CurrencyConverter
 	CurrencyConverterState State { get; set; } = default!;
 
 	[Inject]
-	JSExtensionsService JS { get; set; } = default!;
+	JSHelperMethods JS { get; set; } = default!;
 
 	[Inject]
 	NavigationManager NavManager { get; set; } = default!;

@@ -3,7 +3,7 @@
 
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject JSExtensionsService JS
+@inject JSHelperMethods JS
 
 
 <Panel>
@@ -274,7 +274,7 @@
 		try
 		{
 			var jsonText = JsonSerializer.Serialize(details, new JsonSerializerOptions { WriteIndented = true, IgnoreReadOnlyProperties = true });
-			await JS.DownloadFileAsync(filename, "text/json", Encoding.UTF8.GetBytes(jsonText));
+			await JS.DownloadFileAsync(filename, Encoding.UTF8.GetBytes(jsonText), "text/json");
 		}
 		catch (Exception ex)
 		{
