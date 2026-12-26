@@ -1,13 +1,14 @@
 ﻿@if (Attachment != null)
 {
-	<MudProgressLinear Value="Attachment.UploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" Style="width: 28em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
+	<MudProgressLinear Value="Attachment.UploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" 
+		Style="width: 28em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
 
 		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-left: 1.3em; width: 100%">
-			<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-			<MudText Class="filename-text" Truncate>@Attachment.Filename</MudText>
-			<MudText Class="filename-text">(@HelperMethods.FormatBytes(Attachment.Size))</MudText>
+			<FileInfo Filename="@Attachment.Filename" Size="@Attachment.Size" />
 			<MudSpacer />
-			<MudIconButton Icon="@(Attachment.IsUploaded ? Icons.Material.Outlined.RemoveCircleOutline : Icons.Material.Outlined.Cancel)" Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" OnClick="() => Attachment.IsUploaded ? OnAttachmentDeleteClicked() : OnAttachmentCancelClicked()" />
+			<MudIconButton Icon="@(Attachment.IsUploaded ? Icons.Material.Outlined.RemoveCircleOutline : Icons.Material.Outlined.Cancel)" 
+				Color="Color.Inherit" Size="Size.Medium" Class="action-button cancel-button" 
+				OnClick="() => Attachment.IsUploaded ? OnAttachmentDeleteClicked() : OnAttachmentCancelClicked()" />
 		</MudStack>
 
 	</MudProgressLinear>

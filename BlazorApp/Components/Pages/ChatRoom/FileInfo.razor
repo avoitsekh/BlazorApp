@@ -1,0 +1,27 @@
+﻿<div role="group" class="d-flex flex-row align-center flex-nowrap gap-1 overflow-hidden">
+	<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
+		<MudText Truncate>
+		@if (OnClick.HasDelegate)
+		{
+			<MudLink Color="Color.Inherit" OnClick="@OnClick">@Filename</MudLink>
+		}
+		else
+		{
+			@Filename
+		}
+		</MudText>
+	<MudText>(@HelperMethods.FormatBytes(Size ?? 0))</MudText>
+</div>
+
+@code {
+
+	[Parameter, EditorRequired]
+	public string? Filename { get; set; }
+
+	[Parameter, EditorRequired]
+	public long? Size { get; set; }
+
+	[Parameter]
+	public EventCallback OnClick { get; set; }
+
+}

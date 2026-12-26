@@ -8,7 +8,7 @@ public static class ChatRoomExtensions
 
 	public static string WorkingDirectory => Path.Combine(Path.GetTempPath(), HomeFolder);  //builder.Environment.ContentRootPath;
 	
-	public static void UseChatRoomStaticFiles(this IApplicationBuilder app)
+	public static void UseStaticFilesChatRoom(this IApplicationBuilder app)
 	{
 		var workingDir = WorkingDirectory;
 		if (Directory.Exists(workingDir))

@@ -4,6 +4,16 @@ namespace BlazorApp.Components.Pages.ChatRoom;
 
 public class BrowserAttachment : Attachment
 {
+	public readonly CancellationToken CancellationToken;
+	readonly CancellationTokenSource tokenSource;
+	readonly AttachmentsDataService? dataService;
+	readonly IBrowserFile browserFile;
+
+	public event EventHandler<int>? UploadedPercentageChanged;
+
+	bool IsUploading { get; set; }
+	public bool IsUploaded => UploadedPercentage == 100;
+
 	public int UploadedPercentage
 	{
 		get;
@@ -17,61 +27,45 @@ public class BrowserAttachment : Attachment
 		}
 	}
 
-	public readonly CancellationToken CancellationToken;
-
-	public bool IsUploaded => UploadedPercentage == 100;
-
-	readonly CancellationTokenSource tokenSource;
-
-	public event EventHandler<int>? UploadedPercentageChanged;
-
-	public required IBrowserFile BrowserFile
+	public BrowserAttachment(IBrowserFile browserFile, AttachmentsDataService dataService)
 	{
-		get;
-		init
-		{
-			if (value != null)
-			{
-				field = value;
-				Filename = value.Name;
-				Size = value.Size;
-				ContentType = value.ContentType;
-			}
-		}
-	}
+		Filename = browserFile.Name;
+		Size = browserFile.Size;
+		ContentType = browserFile.ContentType;
 
-	public required AttachmentsDataService? DataService { get; init; }
+		this.browserFile = browserFile;
+		this.dataService = dataService;
 
-	public BrowserAttachment()
-	{
 		tokenSource = new CancellationTokenSource();
 		CancellationToken = tokenSource.Token;
 	}
 
 	public Stream OpenReadStream()
 	{
-		return BrowserFile.OpenReadStream(Size) ?? Stream.Null;
+		return browserFile.OpenReadStream(Size);
 	}
 
 	public async Task Upload()
 	{
-		if (DataService != null)
+		if (dataService != null && !IsUploading && !IsUploaded)
 		{
-			await DataService.Add(this);
+			IsUploading = true;
+			await dataService.Add(this);
+			IsUploading = false;
+		}
+	}
+
+	public async Task Delete()
+	{
+		if (dataService != null)
+		{
+			await dataService.Delete(this);
 		}
 	}
 
 	public async Task CancelUpload()
 	{
 		await tokenSource.CancelAsync();
-	}
-
-	public async Task Delete()
-	{
-		if (DataService != null)
-		{
-			await DataService.Delete(this);
-		}
 	}
 
 	void OnUploadedPercentageChanged()

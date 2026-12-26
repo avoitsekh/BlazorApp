@@ -1,0 +1,5 @@
+div ::deep p {
+	word-wrap: anywhere;
+	white-space: nowrap;
+	user-select: none;
+}

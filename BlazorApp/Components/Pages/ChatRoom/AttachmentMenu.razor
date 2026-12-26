@@ -2,12 +2,12 @@
 @inject ISnackbar Snackbar
 
 <div>
-	<MudBadge Content="@(Message.HasAttachments ? Message.Attachments.Count : 0)" Overlap="true" Color="Color.Secondary" Dot Visible="Message.HasAttachments">
+	<MudBadge Overlap="true" Color="Color.Secondary" Dot Visible="Message.HasAttachments">
 		<MudIconButton Icon="@Icons.Material.Filled.AttachFile" OnClick="MenuToggle" id="attachment-menu-button" />
 	</MudBadge>
 
 	<MudOverlay @bind-Visible="@showMenu" AutoClose="true" OnClick="MenuToggle" Modal="false" data-modeless-ignore-element-id="attachment-menu-button" />
-	<MudPopover Open="@showMenu" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="Origin.TopLeft" TransformOrigin="Origin.BottomLeft" Paper="false">
+	<MudPopover Open="@showMenu" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="@AnchorOrigin" TransformOrigin="@TransformOrigin" Paper="false">
 		@* <div style="min-width: 28em;"> *@
 			<MudStack Wrap="Wrap.NoWrap" Spacing="2" Class="mb-2" >
 				<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileUploadClicked">
@@ -29,11 +29,6 @@
 </div>
 
 <style>
-
-	.filename-text {
-		white-space: nowrap;
-		user-select: none;
-	}
 
 	.action-button {
 		height: 2em;
@@ -59,11 +54,13 @@
 
 @code {
 
-	bool showMenu;
-
 	[Parameter, EditorRequired]
 	public Message? Message { get; set; }
 
+	Origin AnchorOrigin => !Message.HasAttachments ? Origin.TopCenter : Origin.TopLeft;
+	Origin TransformOrigin => !Message.HasAttachments ? Origin.BottomCenter : Origin.BottomLeft;
+
+	bool showMenu;
 
 	void MenuToggle()
 	{
@@ -74,7 +71,6 @@
 	{
 		var maxUploadFileSize = 500 * 1024 * 1024;
 		var browserFile = args.File;
-		var error = string.Empty;
 
 		if (browserFile != null)
 		{
@@ -90,11 +86,7 @@
 					Message.Attachments = new();
 				}
 
-				var attachment = new BrowserAttachment
-				{
-					BrowserFile = browserFile,
-					DataService = AttachmentsDataService,
-				};
+				var attachment = new BrowserAttachment(browserFile, AttachmentsDataService);
 				Message.Attachments.Add(attachment);
 				await attachment.Upload();
 			}
@@ -102,12 +94,11 @@
 			{
 				if (ex is OperationCanceledException or TaskCanceledException)
 				{
-					Snackbar.Add("Uploading file was cancelled", Severity.Warning);
+					Snackbar.Add("Uploading cancelled", Severity.Warning);
 				}
 				else
 				{
-					error = ex.GetBaseException().Message;
-					Snackbar.Add($"Error loading from '{browserFile.Name}'. {error}", Severity.Error);
+					Snackbar.Add($"Error uploading '{browserFile.Name}'. {ex.GetBaseException().Message}", Severity.Error);
 				}
 			}
 
@@ -116,7 +107,7 @@
 
 	async Task OnAttachmentRemoveClicked(BrowserAttachment attachment)
 	{
-		Message.Attachments.Remove(attachment);
+		Message.Attachments?.Remove(attachment);
 		StateHasChanged();
 	}
 

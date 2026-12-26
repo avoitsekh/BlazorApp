@@ -59,7 +59,7 @@ app.UseAntiforgery();
 
 //app.MapStaticAssets();
 app.UseStaticFiles();
-app.UseChatRoomStaticFiles();
+app.UseStaticFilesChatRoom();
 app.MapHub<ChatHub>(ChatHub.Path);
 
 app.MapRazorComponents<App>()

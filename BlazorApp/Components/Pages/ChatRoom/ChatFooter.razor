@@ -1,5 +1,5 @@
 ﻿<MudForm OnEnterPressed="OnSendMessageClicked" Style="width: 100%;">
-	<MudPaper Width="100%" Class="d-flex align-center gap-1 rounded-pill pa-1" Elevation="1">
+	<MudPaper Width="100%" Class="d-flex align-center gap-1 rounded-pill" Elevation="1" Style="padding: .4em">
 		@if (Client!.IsReconnecting)
 		{
 			<MudTextField T="string" Text="Connection lost, reconnecting..." Underline="false" ReadOnly="true" Class="pl-4" />
@@ -7,11 +7,7 @@
 		}
 		else
 		{
-#if DEBUG
 			<AttachmentMenu Message="message" />
-#else
-			<div class="pl-3" />
-#endif
 			<MudTextField @ref="messageTextBox" T="string" Immediate Placeholder="Type your message here..." Underline="false" @bind-Value="message.Body" MaxLength="2000" AutoFocus />
 			<MudIconButton Icon="@send" Size="Size.Medium" OnClick="OnSendMessageClicked" 
 				contenteditable="true" Style="outline: none; caret-color: transparent;" onkeydown="if(event.target==this) return false;" />

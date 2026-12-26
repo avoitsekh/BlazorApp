@@ -16,29 +16,20 @@ else
 			<MudText Typo="Typo.body2" Align="Message.IsMine ? Align.End : Align.Start" Class="mx-2"><strong>@Username</strong></MudText>
 		}
 		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" Reverse="Message.IsMine ? false : true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
-			<div style="margin-inline-start: 8%" />
 			<MudText Typo="Typo.body2" Class="bubble-time">@Time</MudText>
 			<div class="@BubbleStyleClasses">
 				@UrlParsedMessage
 				@if (Message.HasAttachments)
 				{
-					@foreach (var attachment in Message.Attachments)
-					{
-						if (attachment != null)
+					<MudStack Row Wrap="Wrap.Wrap" Style="row-gap: .3em; column-gap: 1em; padding-top: .4em;">
+						@foreach (var attachment in Message.Attachments)
 						{
-							<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center">
-
-								<MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" />
-								
-								<MudLink Color="Color.Inherit" OnClick="@(() => OnAttachmentDownloadClicked(attachment))" Style="width: 100%">
-									<MudText>@attachment.Filename</MudText>
-								</MudLink>
-
-								<MudText Style="white-space: nowrap">(@HelperMethods.FormatBytes(attachment.Size))</MudText>
-
-							</MudStack>
+							if (attachment != null)
+							{
+								<FileInfo Filename="@attachment.Filename" Size="attachment.Size" OnClick="@(() => OnAttachmentDownloadClicked(attachment))" />
+							}
 						}
-					}
+					</MudStack>
 				}
 			</div>
 		</MudStack>

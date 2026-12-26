@@ -1,4 +1,4 @@
-﻿<MudPaper Width="100%" Class="rounded-pill pa-1" Elevation="1">
+﻿<MudPaper Width="100%" Class="rounded-pill" Elevation="1" Style="padding: .4em">
 	<MudStack Row Wrap="Wrap.NoWrap" AlignItems="AlignItems.Center">
 		<Avatar Username="@Client.Username" />
 		<MudText Typo="Typo.h6" Truncate>@Client.Username</MudText>
@@ -16,6 +16,12 @@
 		<MudIconButton Icon="@Icons.Material.Rounded.PowerSettingsNew" OnClick="@(() => Client.Exit())" />
 	</MudStack>
 </MudPaper>
+
+<style>
+	.mud-icon-button {
+		padding: 0.6em;
+	}
+</style>
 
 @code {
 
