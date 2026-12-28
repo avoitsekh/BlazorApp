@@ -28,7 +28,7 @@
 	string? errorMessage;
 	string? successMessage;
 	bool inProgress;
-	const int maxUploadFileSize = 5 * 1024 * 1024;  // 5 MB
+	static long maxUploadFileSize = HelperMethods.MegaBytesToBytes(5);
 
 	async void Decode()
 	{

@@ -7,8 +7,8 @@
 		}
 		else
 		{
-			<AttachmentMenu Message="message" />
-			<MudTextField @ref="messageTextBox" T="string" Immediate Placeholder="Type your message here..." Underline="false" @bind-Value="message.Body" MaxLength="2000" AutoFocus />
+			<AttachmentMenu Message="Message" />
+			<MudTextField @ref="messageTextBox" T="string" Immediate Placeholder="Type your message here..." Underline="false" @bind-Value="Message.Body" MaxLength="2000" AutoFocus />
 			<MudIconButton Icon="@send" Size="Size.Medium" OnClick="OnSendMessageClicked" 
 				contenteditable="true" Style="outline: none; caret-color: transparent;" onkeydown="if(event.target==this) return false;" />
 		}
@@ -16,10 +16,10 @@
 </MudForm>
 
 
-@code {
+	@code {
 
 	MudTextField<string>? messageTextBox;
-	Message message = new();
+	Message Message => Client.NewMessage;
 
 	[CascadingParameter]
 	ChatClient? Client { get; set; }
@@ -38,8 +38,8 @@ C8.318,19.732,8,19.864,8,20.414V25c0,0.55,0.386,0.768,0.857,0.485l2.401-1.441c0.
 	{
 		if (Client!.IsJoined)
 		{
-			await Client.SendMessage(message);
-			message.Clear();
+			await Client.SendMessage(Message);
+			Message.Clear();
 		}
 		messageTextBox?.FocusAsync();
 	}

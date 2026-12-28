@@ -1,4 +1,5 @@
-﻿<MudNavMenu Bordered="true" Style="white-space: nowrap;" Color="@MenuColor" Class="pt-1">
+﻿@* <MudNavMenu Bordered="true" Style="white-space: nowrap;" Color="@MenuColor" Class="pt-1"> *@
+<MudNavMenu Bordered="true" Style="white-space: nowrap;" Class="pt-1">
 
 	<MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Info" IconColor="Color.Surface">
 		<MudText>About</MudText>
@@ -26,6 +27,33 @@
 
 </MudNavMenu>
 
+@if (IsDarkMode)
+{
+	<style>
+		.mud-navmenu.mud-navmenu-default .mud-nav-link.active:not(.mud-nav-link-disabled) {
+			@* --nav-menu-item-color: #CDDC39; *@
+			--nav-menu-item-color: #AEEA00;
+			@* --nav-menu-item-color: #FFEA00; *@
+			@* --nav-menu-item-color: #FBC02D; *@
+			--nav-menu-item-background-color-transparency: transparent 95%;
+		}
+	</style>
+}
+
+<style>
+	:root {
+		--nav-menu-item-color: #00ACC1;
+		/* --nav-menu-item-color: #0091EA; */
+		--nav-menu-item-background-color-transparency: transparent 90%;
+	}
+
+	.mud-navmenu.mud-navmenu-default .mud-nav-link.active:not(.mud-nav-link-disabled) {
+		color: var(--nav-menu-item-color);
+		--mud-ripple-color: var(--nav-menu-item-color);
+		background-color: color-mix(in srgb, var(--nav-menu-item-color), var(--nav-menu-item-background-color-transparency));
+	}
+</style>
+
 
 
 @code {
@@ -33,7 +61,7 @@
 	[CascadingParameter(Name = "*IsDarkMode*")]
 	bool IsDarkMode { get; set; }
 
-	Color MenuColor => IsDarkMode ? Color.Tertiary : Color.Info;
+	// Color MenuColor => IsDarkMode ? Color.Tertiary : Color.Info;
 
 	const string brackets =
 @"<svg viewBox=""1 1 21 21"" version=""1.1"" xmlns=""http://www.w3.org/2000/svg"" xmlns:xlink=""http://www.w3.org/1999/xlink"">

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace BlazorApp.Components.Pages.ChatRoom;
 
-class ChatHub : Hub
+class ChatHub(AttachmentsDataService dataService) : Hub
 {
 	public const string Path = "/chathub";
 
@@ -18,11 +18,6 @@ class ChatHub : Hub
 		}
 	}
 
-	public async Task MembersChange(List<string> members)
-	{
-		await Clients.All.SendAsync(nameof(MembersChange), members.Order());
-	}
-
 	public async Task<bool> Register(string username, bool isReconnect)
 	{
 		var result = isReconnect ? members.Replace(Context.ConnectionId, username) : members.Add(Context.ConnectionId, username);
@@ -34,7 +29,7 @@ class ChatHub : Hub
 				IsNotification = true
 			});
 		}
-		await MembersChange(members.ToList());
+		await OnUserCountChanged(members.ToList());
 		return result;
 	}
 
@@ -53,7 +48,17 @@ class ChatHub : Hub
 				});
 			}
 		}
-		await MembersChange(members.ToList());
+		await OnUserCountChanged(members.ToList());
+	}
+
+	public async Task OnUserCountChanged(List<string> members)
+	{
+		await Clients.All.SendAsync(nameof(OnUserCountChanged), members.Order());
+		
+		if (members.Count == 0)
+		{
+			await dataService.DeleteAll();
+		}
 	}
 
 	public override async Task OnConnectedAsync()

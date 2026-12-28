@@ -1,7 +1,8 @@
 ﻿@if (Attachment != null)
 {
-	<MudProgressLinear Value="Attachment.UploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" 
-		Style="width: 28em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
+	@* <MudProgressLinear Value="@(uploadedPercentage ?? Attachment.UploadedPercentage)" Color="Color.Secondary" Class="rounded-xl mud-elevation-5"  *@
+	<MudProgressLinear Value="uploadedPercentage" Color="Color.Secondary" Class="rounded-xl mud-elevation-5" 
+		Style="width: 26em; min-width: 18em; height: 3.5em; overflow: hidden; color: white; background-color: var(--mud-palette-surface);">
 
 		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-left: 1.3em; width: 100%">
 			<FileInfo Filename="@Attachment.Filename" Size="@Attachment.Size" />
@@ -29,12 +30,17 @@
 	[Parameter, EditorRequired]
 	public EventCallback<BrowserAttachment?> AttachmentRemoveClicked { get; set; }
 
+	int uploadedPercentage;
+	Action? throttledAction;
+
 	public override async Task SetParametersAsync(ParameterView parameters)
 	{
 		if (parameters.TryGetValue<BrowserAttachment>(nameof(Attachment), out var _attachment) && Attachment != _attachment)
 		{
 			Attachment = _attachment;
-			Attachment.UploadedPercentageChanged += (o, e) => StateHasChanged();
+			uploadedPercentage = Attachment.UploadedPercentage;
+			throttledAction = new Action(() => InvokeAsync(OnUploadedPercentageChanged)).Throttle(60);
+			Attachment.UploadedPercentageChanged += (o, e) => throttledAction();
 			StateHasChanged();
 		}
 
@@ -42,6 +48,12 @@
 		{
 			AttachmentRemoveClicked = _attachmentRemoveClicked;
 		}
+	}
+
+	void OnUploadedPercentageChanged()
+	{
+		uploadedPercentage = Attachment!.UploadedPercentage;
+		StateHasChanged();
 	}
 
 	async Task OnAttachmentCancelClicked()

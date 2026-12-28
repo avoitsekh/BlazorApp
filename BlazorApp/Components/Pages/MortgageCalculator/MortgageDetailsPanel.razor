@@ -184,7 +184,7 @@
 
 	MortgageDetails details = new();
 	PresetCollection presets = new();
-	const int maxUploadFileSize = 4 * 1024;		// 4 KB
+	static long maxUploadFileSize = HelperMethods.KiloBytesToBytes(4);
 	MudForm? mortgageDetailsForm;
 
 	string ExtraPaymentsFieldDescription

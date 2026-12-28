@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using BlazorApp.Components.Shared;
+using SkiaSharp;
 using SkiaSharp.QrCode;
 using SkiaSharp.QrCode.Image;
 using System.Buffers;
@@ -27,7 +28,7 @@ public sealed class QrCodeImageFactory
 		Styling = styling;
 		IsPreview = isPreview;
 
-		buffer = new ArrayBufferWriter<byte>(2 * 1024 * 1024);
+		buffer = new ArrayBufferWriter<byte>((int)HelperMethods.MegaBytesToBytes(2));
 	}
 
 	public string ToSvgString(bool removeXmlDeclaration = false)

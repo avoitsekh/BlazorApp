@@ -12,16 +12,15 @@ public sealed class ChatClient : IDisposable
 	public event EventHandler<List<string>>? MembersChanged;
 	public event EventHandler<string>? Error;
 
-	HubConnection? _hubConnection;
-	TimeZoneInfo? _timeZone;
+	HubConnection? hubConnection;
+	TimeZoneInfo? timeZone;
 
 	public string? Username { get; private set; }
-
 	public bool IsJoined { get; private set; }
-
 	public bool IsJoining { get; private set; }
-	
 	public bool IsReconnecting { get; private set; }
+
+	public readonly Message NewMessage = new Message();
 
 	public IReadOnlyList<string> Members => _members;
 	List<string> _members = new List<string>(10);
@@ -31,7 +30,7 @@ public sealed class ChatClient : IDisposable
 
 	public async Task Join(string username, string hubUrl, TimeZoneInfo? timeZone = default)
 	{
-		_timeZone = timeZone;
+		this.timeZone = timeZone;
 		string? errorMessage = null;
 
 		try
@@ -46,19 +45,19 @@ public sealed class ChatClient : IDisposable
 
 			await Task.Delay(60);
 
-			_hubConnection = new HubConnectionBuilder()
+			hubConnection = new HubConnectionBuilder()
 				.WithUrl(hubUrl)
 				//.WithKeepAliveInterval(TimeSpan.FromSeconds(1000))
 				.WithAutomaticReconnect([TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)])
 				.Build();
 
-			_hubConnection.On<Message>(nameof(ChatHub.Broadcast), OnReceiveMessage);
-			_hubConnection.On<List<string>>(nameof(ChatHub.MembersChange), OnMembersChanged);
+			hubConnection.On<Message>(nameof(ChatHub.Broadcast), OnReceiveMessage);
+			hubConnection.On<List<string>>(nameof(ChatHub.OnUserCountChanged), OnMembersChanged);
 
-			_hubConnection.Reconnecting += OnReconnecting;
-			_hubConnection.Reconnected += OnReconnected;
+			hubConnection.Reconnecting += OnReconnecting;
+			hubConnection.Reconnected += OnReconnected;
 
-			await _hubConnection.StartAsync();
+			await hubConnection.StartAsync();
 
 			if (!await RegisterNewMember())
 			{
@@ -86,25 +85,25 @@ public sealed class ChatClient : IDisposable
 	{
 		OnExit();
 
-		if (_hubConnection != null)
+		if (hubConnection != null)
 		{
-			await _hubConnection.DisposeAsync();
-			_hubConnection = null;
+			await hubConnection.DisposeAsync();
+			hubConnection = null;
 		}
 	}
 
 	public async Task SendMessage(Message message)
 	{
-		if (_hubConnection?.State == HubConnectionState.Connected && !message.IsEmpty)
+		if (hubConnection?.State == HubConnectionState.Connected && !message.IsEmpty)
 		{
 			message.Owner = Username;
-			await _hubConnection.SendAsync(nameof(ChatHub.Broadcast), message);
+			await hubConnection.SendAsync(nameof(ChatHub.Broadcast), message);
 		}
 	}
 
 	async Task<bool> RegisterNewMember(bool isReconnect = false)
 	{
-		return await _hubConnection!.InvokeAsync<bool>(nameof(ChatHub.Register), Username, isReconnect);
+		return await hubConnection!.InvokeAsync<bool>(nameof(ChatHub.Register), Username, isReconnect);
 	}
 
 	async Task OnReconnected(string? s)
@@ -163,6 +162,7 @@ public sealed class ChatClient : IDisposable
 		IsJoining = false;
 		IsJoined = false;
 		Username = null;
+		NewMessage.Clear();
 
 		Exited?.Invoke(this, EventArgs.Empty);
 	}
@@ -179,7 +179,7 @@ public sealed class ChatClient : IDisposable
 
 	DateTime ConvertToLocalDateTime(DateTime utcDate)
 	{
-		return _timeZone != null ? TimeZoneInfo.ConvertTimeFromUtc(utcDate, _timeZone) : utcDate;
+		return timeZone != null ? TimeZoneInfo.ConvertTimeFromUtc(utcDate, timeZone) : utcDate;
 	}
 
 	string? ValidateUsername(string username)

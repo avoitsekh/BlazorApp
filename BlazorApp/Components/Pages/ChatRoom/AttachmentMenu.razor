@@ -8,7 +8,6 @@
 
 	<MudOverlay @bind-Visible="@showMenu" AutoClose="true" OnClick="MenuToggle" Modal="false" data-modeless-ignore-element-id="attachment-menu-button" />
 	<MudPopover Open="@showMenu" OverflowBehavior="OverflowBehavior.FlipAlways" AnchorOrigin="@AnchorOrigin" TransformOrigin="@TransformOrigin" Paper="false">
-		@* <div style="min-width: 28em;"> *@
 			<MudStack Wrap="Wrap.NoWrap" Spacing="2" Class="mb-2" >
 				<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileUploadClicked">
 					<CustomContent>
@@ -24,7 +23,6 @@
 					}
 				}
 			</MudStack>
-		@* </div> *@
 	</MudPopover>
 </div>
 
@@ -69,32 +67,28 @@
 
 	async Task OnFileUploadClicked(InputFileChangeEventArgs args)
 	{
-		var maxUploadFileSize = 500 * 1024 * 1024;
 		var browserFile = args.File;
 
 		if (browserFile != null)
 		{
+			var attachment = new BrowserAttachment(browserFile, AttachmentsDataService);
+			if (Message.Attachments == null)
+			{
+				Message.Attachments = new();
+			}
+			Message.Attachments.Add(attachment);
+
 			try
 			{
-				if (browserFile.Size > maxUploadFileSize)
-				{
-					throw new Exception($"File exceeds maximum allowed size of {HelperMethods.FormatBytes(maxUploadFileSize, showZeroDecimals: false)}.");
-				}
-
-				if (Message.Attachments == null)
-				{
-					Message.Attachments = new();
-				}
-
-				var attachment = new BrowserAttachment(browserFile, AttachmentsDataService);
-				Message.Attachments.Add(attachment);
 				await attachment.Upload();
 			}
 			catch (Exception ex)
 			{
+				Message.Attachments.Remove(attachment);
+
 				if (ex is OperationCanceledException or TaskCanceledException)
 				{
-					Snackbar.Add("Uploading cancelled", Severity.Warning);
+					Snackbar.Add("Uploading cancelled", Severity.Normal);
 				}
 				else
 				{

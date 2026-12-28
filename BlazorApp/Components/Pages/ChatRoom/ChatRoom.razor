@@ -147,7 +147,10 @@ else
 
 	async Task ScrollToBottom(bool smoothScrolling = false)
 	{
-		await JSR.InvokeVoidAsync("scrollToBottom", "message-container", smoothScrolling ? "smooth" : "instant");
+		if (Client.IsJoined && Client.Messages.Count > 1)
+		{
+			await JSR.InvokeVoidAsync("scrollToBottom", "message-container", smoothScrolling ? "smooth" : "instant");
+		}
 	}
 
 	void OnMessageReceived(object? sender, Message message)
