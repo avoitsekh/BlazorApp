@@ -2,8 +2,6 @@
 
 public sealed class Message
 {
-	const int MaxAttachments = 5;
-
 	public string? Owner { get; set; }
 	public string? Body { get; set; }
 	public DateTime? ReceiveTime { get; set; }

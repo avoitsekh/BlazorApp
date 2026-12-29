@@ -2,7 +2,7 @@
 
 namespace BlazorApp.Components.Pages.ChatRoom;
 
-public sealed class ChatClient : IDisposable
+public sealed class ChatClient : ChatClientState, IAsyncDisposable
 {
 	public event EventHandler? Joining;
 	public event EventHandler? Joined;
@@ -15,18 +15,7 @@ public sealed class ChatClient : IDisposable
 	HubConnection? hubConnection;
 	TimeZoneInfo? timeZone;
 
-	public string? Username { get; private set; }
-	public bool IsJoined { get; private set; }
-	public bool IsJoining { get; private set; }
-	public bool IsReconnecting { get; private set; }
-
-	public readonly Message NewMessage = new Message();
-
-	public IReadOnlyList<string> Members => _members;
-	List<string> _members = new List<string>(10);
-
-	public IReadOnlyList<Message> Messages => _messages;
-	List<Message> _messages = new List<Message>(40);
+	#region Actions
 
 	public async Task Join(string username, string hubUrl, TimeZoneInfo? timeZone = default)
 	{
@@ -106,64 +95,52 @@ public sealed class ChatClient : IDisposable
 		return await hubConnection!.InvokeAsync<bool>(nameof(ChatHub.Register), Username, isReconnect);
 	}
 
-	async Task OnReconnected(string? s)
+	#endregion
+
+	#region Events
+
+	protected override async Task OnReconnected(string? connectionId)
 	{
-		IsReconnecting = false;
+		await base.OnReconnected(connectionId);
 		await RegisterNewMember(isReconnect: true);
 	}
 
-	async Task OnReconnecting(Exception? e)
+	protected override async Task OnReconnecting(Exception? e)
 	{
-		IsReconnecting = true;
+		await base.OnReconnecting(e);
 		Reconnecting?.Invoke(this, EventArgs.Empty);
 	}
 
-	void OnReceiveMessage(Message message)
+	protected override void OnReceiveMessage(Message message)
 	{
 		message.IsMine = message.Owner?.Equals(Username, StringComparison.OrdinalIgnoreCase) ?? false;
 		message.ReceiveTime = ConvertToLocalDateTime(DateTime.UtcNow);
+		base.OnReceiveMessage(message);
 
-		_messages.Add(message);
 		MessageReceived?.Invoke(this, message);
 	}
 
-	void OnMembersChanged(List<string> list)
+	protected override void OnMembersChanged(List<string> list)
 	{
-		_members.Clear();
-		_members.AddRange(list);
-
+		base.OnMembersChanged(list);
 		MembersChanged?.Invoke(this, list);
 	}
 
-	void OnJoining()
+	protected override void OnJoining()
 	{
-		_members.Clear();
-		_messages.Clear();
-
-		IsReconnecting = false;
-		IsJoining = true;
-		IsJoined = false;
-
+		base.OnJoining();
 		Joining?.Invoke(this, EventArgs.Empty);
 	}
 
-	void OnJoined()
+	protected override void OnJoined()
 	{
-		IsReconnecting = false;
-		IsJoining = false;
-		IsJoined = true;
-
+		base.OnJoined();
 		Joined?.Invoke(this, EventArgs.Empty);
 	}
 
-	void OnExit()
+	protected override void OnExit()
 	{
-		IsReconnecting = false;
-		IsJoining = false;
-		IsJoined = false;
-		Username = null;
-		NewMessage.Clear();
-
+		base.OnExit();
 		Exited?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -172,10 +149,7 @@ public sealed class ChatClient : IDisposable
 		Error?.Invoke(this, errorMessage);
 	}
 
-	public void Dispose()
-	{
-		_ = Exit();
-	}
+	#endregion
 
 	DateTime ConvertToLocalDateTime(DateTime utcDate)
 	{
@@ -204,5 +178,10 @@ public sealed class ChatClient : IDisposable
 		}
 
 		return errorMessage;
+	}
+
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		await Exit();
 	}
 }

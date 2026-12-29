@@ -1,10 +1,11 @@
 ﻿@page "/qrcode"
 
+@using BlazorApp.Components.Layout.Business
 @using MudBlazor.Utilities
 @using SkiaSharp.QrCode.Image
 
 @inject ISnackbar Snackbar
-@inject JSHelperMethods JS
+@inject IJSRuntime JS
 
 
 <TitleProvider Title="QR Code Generator" />

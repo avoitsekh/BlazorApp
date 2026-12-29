@@ -1,9 +1,9 @@
 ﻿@page "/chat"
+@using BlazorApp.Components.Layout.Business
 
 @inject NavigationManager NavManager
-@inject IJSRuntime JSR
-@inject JSHelperMethods JS
 @inject ChatClient Client
+@inject IJSRuntime JS
 
 @implements IAsyncDisposable
 
@@ -20,7 +20,8 @@
 				<MudTextField T="string" Immediate Placeholder="Enter your name to start chatting..." Underline="false" AutoFocus @bind-Value="usernameToJoin" />
 				@if (Client.IsJoining)
 				{
-					<MudProgressCircular Size="Size.Small" Color="Color.Inherit" Indeterminate="true" StrokeWidth="4" Style="margin: 1em" />
+					@* <MudProgressCircular Size="Size.Small" Color="Color.Inherit" Indeterminate="true" StrokeWidth="4" Style="margin: 1em" /> *@
+					<MudProgressCircular Color="Color.Inherit" Rounded Indeterminate Style="margin: .6em; height: 2.6em; width: 2.6em;" />
 				}
 				else
 				{
@@ -149,7 +150,7 @@ else
 	{
 		if (Client.IsJoined && Client.Messages.Count > 1)
 		{
-			await JSR.InvokeVoidAsync("scrollToBottom", "message-container", smoothScrolling ? "smooth" : "instant");
+			await JS.InvokeVoidAsync("scrollToBottom", "message-container", smoothScrolling ? "smooth" : "instant");
 		}
 	}
 
@@ -171,7 +172,7 @@ else
 	{
 		if (hasRendered)
 		{
-			_ = JSR.InvokeVoidAsync("registerTabCloseHandler", dotNetRef);
+			_ = JS.InvokeVoidAsync("registerTabCloseHandler", dotNetRef);
 		}
 		InvokeAsync(StateHasChanged);
 	}
@@ -180,7 +181,7 @@ else
 	{
 		if (hasRendered)
 		{
-			_ = JSR.InvokeVoidAsync("unRegisterTabCloseHandler", dotNetRef);
+			_ = JS.InvokeVoidAsync("unRegisterTabCloseHandler", dotNetRef);
 		}
 		InvokeAsync(StateHasChanged);
 	}

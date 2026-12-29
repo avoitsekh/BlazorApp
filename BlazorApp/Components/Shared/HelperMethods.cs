@@ -7,15 +7,15 @@ public static class HelperMethods
 	public static string FormatBytes(long sizeInBytes, int decimalPlaces = 1, bool showZeroDecimals = true)
 	{
 		int i = 0;
-		decimal dValue = (decimal)sizeInBytes;
+		double result = sizeInBytes;
 
-		while (Math.Round(dValue, decimalPlaces) >= 1024)
+		while (Math.Round(result, decimalPlaces) >= 1024)
 		{
-			dValue /= 1024;
+			result /= 1024;
 			i++;
 		}
 
-		dValue = Math.Round(dValue, decimalPlaces);
+		result = Math.Round(result, decimalPlaces);
 
 		if (decimalPlaces > 0 && Size[i] == Size[0])
 		{
@@ -24,14 +24,14 @@ public static class HelperMethods
 
 		if (decimalPlaces > 0 && !showZeroDecimals)
 		{
-			var decimals = dValue - Math.Truncate(dValue);
+			var decimals = result - Math.Truncate(result);
 			if (decimals == 0)
 			{
 				decimalPlaces = 0;
 			}
 		}
 
-		return string.Format("{0:N" + decimalPlaces + "} {1}", dValue, Size[i]);
+		return string.Format("{0:N" + decimalPlaces + "} {1}", result, Size[i]);
 	}
 
 	public static long KiloBytesToBytes(long sizeInKiloBytes) => sizeInKiloBytes * 1024;

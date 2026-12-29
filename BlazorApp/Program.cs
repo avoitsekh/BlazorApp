@@ -18,7 +18,6 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient<CurrencyConverterDataService>();
 builder.Services.AddScoped<CurrencyConverterState>();
 builder.Services.AddScoped<AppBarService>();
-builder.Services.AddScoped<JSHelperMethods>();
 
 builder.Services.AddScoped<ISnackbar, SnackbarService>();
 builder.Services.AddMudBlazorSnackbar(options =>
@@ -31,16 +30,7 @@ builder.Services.AddMudBlazorSnackbar(options =>
 	options.PreventDuplicates = false;
 });
 builder.Services.AddCors(options => options.AddPolicy("Allow All CORS", p => p.AllowAnyMethod().AllowAnyHeader().AllowAnyOrigin()));
-builder.Services.AddScoped<ChatClient>();
-builder.Services.AddScoped<AttachmentsDataService>();
-
-builder.Services.AddSignalR()
-	.AddHubOptions<ChatHub>(options =>
-	{
-		options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
-		options.KeepAliveInterval = TimeSpan.FromSeconds(15);
-	});
-
+builder.Services.AddChatRoomServices();
 
 
 var app = builder.Build();
@@ -57,10 +47,10 @@ app.UseHttpsRedirection();
 app.UseCors("Allow All CORS");	// Allow connections from anywhere
 app.UseAntiforgery();
 
-//app.MapStaticAssets();
-app.UseStaticFiles();
+
+app.UseStaticFiles();   //app.MapStaticAssets();
 app.UseStaticFilesChatRoom();
-app.MapHub<ChatHub>(ChatHub.Path);
+app.MapChatRoomHubs();
 
 app.MapRazorComponents<App>()
 	.AddInteractiveServerRenderMode();

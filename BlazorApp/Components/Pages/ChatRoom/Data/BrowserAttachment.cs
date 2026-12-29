@@ -11,7 +11,7 @@ public class BrowserAttachment : Attachment
 
 	public event EventHandler<int>? UploadedPercentageChanged;
 
-	bool IsUploading { get; set; }
+	public bool IsUploading { get; set; }
 	public bool IsUploaded => UploadedPercentage == 100;
 
 	public int UploadedPercentage

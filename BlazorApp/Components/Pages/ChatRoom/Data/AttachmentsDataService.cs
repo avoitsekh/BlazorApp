@@ -16,11 +16,11 @@ public class AttachmentsDataService(NavigationManager navManager, IConfiguration
 
 		var token = attachment.CancellationToken;
 		var uploadFilename = Guid.NewGuid().ToString() + Path.GetExtension(attachment.Filename);
-		var uploadFilePath = Path.Combine(WorkingDirectory, uploadFilename);
+		var uploadLocalPath = Path.Combine(WorkingDirectory, uploadFilename);
 		attachment.Url = navManager.ToAbsoluteUri("/chatroom/" + uploadFilename).AbsoluteUri;
 
 		using (var sourceStream = attachment.OpenReadStream())
-		using (var destinationStream = File.Create(uploadFilePath))
+		using (var destinationStream = File.Create(uploadLocalPath))
 		{
 			int bufferRead = 0;
 			long totalRead = 0;
@@ -41,7 +41,7 @@ public class AttachmentsDataService(NavigationManager navManager, IConfiguration
 
 		if (token.IsCancellationRequested)
 		{
-			DeleteFromDisk(uploadFilePath);
+			DeleteFromDisk(uploadLocalPath);
 			token.ThrowIfCancellationRequested();
 		}
 	}

@@ -7,7 +7,7 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 <MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged" />
-<JSHelperMethodsProvider />
+<IJSRuntimeExtensionsProvider />
 
 @if (showLoadingScreen)
 {
@@ -126,6 +126,7 @@ else
 		if (firstRender)
 		{
 			isDarkMode = isDarkModeSystemPreference = await mudThemeProvider!.GetSystemDarkModeAsync();
+			await mudThemeProvider.WatchSystemDarkModeAsync(OnSystemDarkModeChanged);
 			debounceHideLoadingScreen = new Action(() => InvokeAsync(HideLoadingScreen)).Debounce(120);
 			debounceHideLoadingScreen.Invoke();
 		}
@@ -153,6 +154,12 @@ else
 	void DarkModeToggle()
 	{
 		isDarkMode = !isDarkMode;
+	}
+
+	async Task OnSystemDarkModeChanged(bool isDark)
+	{
+		isDarkMode = isDark;
+		StateHasChanged();
 	}
 
 	void OnBreakpointChanged(Breakpoint breakpoint)

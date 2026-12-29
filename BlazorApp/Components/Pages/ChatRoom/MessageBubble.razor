@@ -1,6 +1,7 @@
-﻿@inject JSHelperMethods JS
+﻿@inject IJSRuntime JS
 @inject AttachmentsDataService Attachments
 
+@using BlazorApp.Components.Layout.Business
 @using Microsoft.AspNetCore.Components.Rendering
 
 
@@ -18,10 +19,17 @@ else
 		<MudStack Row Wrap="Wrap.NoWrap" Spacing="1" Reverse="Message.IsMine ? false : true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
 			<MudText Typo="Typo.body2" Class="bubble-time">@Time</MudText>
 			<div class="@BubbleStyleClasses">
-				@UrlParsedMessage
+				@if (Message.HasBody)
+				{
+					@UrlParsedMessage
+				}
 				@if (Message.HasAttachments)
 				{
-					<MudStack Row Wrap="Wrap.Wrap" Style="row-gap: .3em; column-gap: 1em; padding-top: .4em;">
+					if (Message.HasBody)
+					{
+						<div style="height: .4em;" />
+					}
+					<MudStack Row Wrap="Wrap.Wrap" Style="row-gap: .3em; column-gap: 1em;">
 						@foreach (var attachment in Message.Attachments)
 						{
 							if (attachment != null)
